@@ -12,7 +12,7 @@ import {
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const stableFaviconPattern = /<link rel="icon" href="(?:\.\/|\/)favicon\.ico" type="image\/x-icon">/;
 const expectedBodyText = {
-  home: "詰みは見える。",
+  home: "活動概要",
   entry: "入部・見学方法",
   introduce: "日頃の活動",
   record: "2026年度（令和8年度）",

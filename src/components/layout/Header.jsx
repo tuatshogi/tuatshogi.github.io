@@ -10,7 +10,7 @@ function NavigationLink({ item, currentPage, mobile = false }) {
       {...(item.external
         ? { target: "_blank", rel: "noopener noreferrer" }
         : {})}
-      className="relative block rounded px-2 py-2 text-sm font-medium text-white/90 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy after:pointer-events-none after:absolute after:inset-x-2 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-white after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100 aria-[current=page]:after:scale-x-100 motion-reduce:after:transition-none"
+      className={`m3-nav-link text-sm font-medium text-white/90 hover:text-white${mobile ? " m3-nav-link--block" : ""}`}
     >
       {item.label}
       {item.external && <span className="sr-only">（新しいタブで開く）</span>}
@@ -65,9 +65,8 @@ export default function Header({ currentPage = "home" }) {
           href={siteConfig.cta.visitDmHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="ml-auto hidden min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#2D6846] px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#24563A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#112840] sm:inline-flex xl:ml-0"
+          className="m3-btn m3-btn--green m3-header-cta ml-auto shrink-0 font-bold xl:ml-0"
         >
-          <span aria-hidden="true">↗</span>
           見学・体験を相談
           <span className="sr-only">（新しいタブで開く）</span>
         </a>
@@ -75,11 +74,14 @@ export default function Header({ currentPage = "home" }) {
         <button
           type="button"
           data-menu-toggle
-          className="ml-auto flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/30 px-3 text-xs font-bold tracking-[0.16em] transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white xl:hidden"
+          className="m3-icon-btn m3-on-dark m3-menu-toggle ml-auto"
+          aria-label="メニュー"
           aria-expanded="false"
           aria-controls="mobile-navigation"
         >
-          MENU
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" />
+          </svg>
         </button>
       </div>
 

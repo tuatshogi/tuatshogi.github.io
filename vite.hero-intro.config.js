@@ -22,6 +22,9 @@ const noticeInputs = Object.fromEntries(
 export default defineConfig({
   base: "./",
   publicDir: resolve(root, "public"),
+  preview: {
+    allowedHosts: ["chapp-1.tail900ab0.ts.net"],
+  },
   build: {
     assetsInlineLimit: 0,
     emptyOutDir: true,

@@ -31,7 +31,7 @@ for (const pageDefinition of pages) {
       const mobileNavigation = page.locator("#mobile-navigation");
       const menuButton = page.locator("[data-menu-toggle]");
 
-      if (viewport.width < 768) {
+      if (viewport.width < 1280) {
         await expect(desktopNavigation).toBeHidden();
         await expect(mobileNavigation).toBeHidden();
         await expect(menuButton).toBeVisible();

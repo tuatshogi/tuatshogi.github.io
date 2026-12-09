@@ -1,19 +1,22 @@
 import SectionHeading from "./SectionHeading";
 import { siteConfig } from "../../data/siteConfig";
 
+// variant: "day" and "fee" show a short value large; the others are wide text tiles.
 const activityDetails = [
-  { icon: "calendar", title: "活動日", description: "毎週金曜日" },
+  { icon: "calendar", title: "活動日", value: "毎週金曜日", variant: "day" },
   {
     icon: "shogi",
     title: "活動内容",
     description: "部員同士で対局し、棋譜並べ・詰将棋・変則将棋の研究などを行っています。",
+    variant: "wide",
   },
   {
     icon: "place",
     title: "活動場所",
     description: "普段は小金井キャンパス欅寮近くのサークル棟B棟の部室で活動しています。",
+    variant: "wide",
   },
-  { icon: "fee", title: "部費", description: "部費はありません。" },
+  { icon: "fee", title: "部費", value: "なし", description: "部費はありません。", variant: "fee" },
 ];
 
 function ActivityIcon({ name }) {
@@ -25,7 +28,7 @@ function ActivityIcon({ name }) {
   };
 
   return (
-    <svg className="activity-overview-cube__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="activity-tile__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {paths[name]}
     </svg>
   );
@@ -48,34 +51,20 @@ function VisitFlowIcon({ kind }) {
 export default function HomeDetailsSection() {
   return (
     <>
-      <section className="home-screen-section activity-overview-section" aria-labelledby="activity-overview-title" data-stagger-group>
-        <div className="activity-overview-layout mx-auto">
-          <SectionHeading number="03" label="ACTIVITIES" id="activity-overview-title" className="activity-overview-heading" aside={
-            <a className="home-editorial-link" href="/introduce.html">活動紹介をみる<span aria-hidden="true">↗</span></a>
+      <section className="home-screen-section activity-section" aria-labelledby="activity-overview-title" data-stagger-group>
+        <div className="home-section-inner">
+          <SectionHeading id="activity-overview-title" aside={
+            <a className="home-editorial-link" href="/introduce.html">活動紹介をみる</a>
           }>活動概要</SectionHeading>
-          <ul className="activity-overview-mosaic" aria-label="活動概要一覧">
-            {activityDetails.map((item, index) => (
-              <li key={item.title} className="activity-overview-item" data-stagger-item>
-                <div className="activity-overview-card-scene">
-                  <div className="activity-overview-cube" data-activity-cube>
-                    <article className="activity-overview-cube__face activity-overview-cube__face--front">
-                      <div className="activity-overview-cube__label">
-                        <h3 className="font-mincho font-bold tracking-wide text-[#112840]">{item.title}</h3>
-                        <span className="activity-overview-cube__number font-mincho" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                      </div>
-                      <span className="activity-overview-cube__rule" aria-hidden="true" />
-                      <span className="activity-overview-cube__art" aria-hidden="true">
-                        <ActivityIcon name={item.icon} />
-                      </span>
-                      <p className={`activity-overview-cube__description font-mincho${index === 0 ? " activity-overview-cube__description--day" : ""}`}>{item.description}</p>
-                    </article>
-                    <span className="activity-overview-cube__face activity-overview-cube__face--back" aria-hidden="true" />
-                    <span className="activity-overview-cube__face activity-overview-cube__face--side activity-overview-cube__face--right" aria-hidden="true" />
-                    <span className="activity-overview-cube__face activity-overview-cube__face--side activity-overview-cube__face--left" aria-hidden="true" />
-                    <span className="activity-overview-cube__face activity-overview-cube__face--top" aria-hidden="true" />
-                    <span className="activity-overview-cube__face activity-overview-cube__face--bottom" aria-hidden="true" />
-                  </div>
+          <ul className="activity-bento">
+            {activityDetails.map((item) => (
+              <li key={item.title} className={`activity-tile activity-tile--${item.variant}`} data-stagger-item>
+                <div className="activity-tile__head">
+                  <span className="activity-tile__badge" aria-hidden="true"><ActivityIcon name={item.icon} /></span>
+                  <h3 className="activity-tile__title">{item.title}</h3>
                 </div>
+                {item.value && <p className="activity-tile__value">{item.value}</p>}
+                {item.description && <p className="activity-tile__text">{item.description}</p>}
               </li>
             ))}
           </ul>
@@ -84,17 +73,15 @@ export default function HomeDetailsSection() {
 
       <section className="home-screen-section visit-flow-section" aria-labelledby="visit-flow-title" data-stagger-group>
         <div className="home-section-inner">
-          <SectionHeading number="04" label="VISIT & PLAY" id="visit-flow-title" aside={<p>Process of Joining &amp; Visiting</p>}><span>見学・体験の</span><span>流れ</span></SectionHeading>
+          <SectionHeading id="visit-flow-title"><span>見学・体験の</span><span>流れ</span></SectionHeading>
           <ol className="visit-flow-steps">
             <li data-stagger-item>
               <article className="visit-flow-card">
                 <div className="visit-flow-card__index">
                   <span className="font-mincho">01</span>
-                  <span className="font-mincho">Step</span>
                 </div>
                 <div className="visit-flow-card__content">
                   <h3 className="font-mincho font-bold text-[#112840]">公式XでDM</h3>
-                  <p className="font-mincho text-[#657681]">Contact</p>
                   <span className="visit-flow-card__icon visit-flow-card__icon--x"><VisitFlowIcon kind="x" /></span>
                 </div>
               </article>
@@ -107,19 +94,17 @@ export default function HomeDetailsSection() {
               <article className="visit-flow-card">
                 <div className="visit-flow-card__index">
                   <span className="font-mincho">02</span>
-                  <span className="font-mincho">Step</span>
                 </div>
                 <div className="visit-flow-card__content">
                   <h3 className="font-mincho font-bold text-[#112840]">部室見学・対局</h3>
-                  <p className="font-mincho text-[#657681]">Visit &amp; Play</p>
                   <span className="visit-flow-card__icon"><VisitFlowIcon kind="board" /></span>
                 </div>
               </article>
             </li>
           </ol>
           <div className="visit-flow-actions" data-stagger-item>
-            <a className="visit-flow-contact" href={siteConfig.cta.visitDmHref} target="_blank" rel="noopener noreferrer">公式Xで見学・体験を相談<span aria-hidden="true">↗</span><span className="sr-only">（新しいタブで開く）</span></a>
-            <a className="home-editorial-link" href="/entry.html">入部案内をみる<span aria-hidden="true">↗</span></a>
+            <a className="visit-flow-contact" href={siteConfig.cta.visitDmHref} target="_blank" rel="noopener noreferrer">公式Xで見学・体験を相談<span className="sr-only">（新しいタブで開く）</span></a>
+            <a className="home-editorial-link" href="/entry.html">入部案内をみる</a>
           </div>
         </div>
       </section>

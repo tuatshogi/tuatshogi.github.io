@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const assetsRoot = resolve(projectRoot, "assets");
 const pageDefinitions = [
-  { file: "index.html", page: "home", text: "詰みは見える。", currentHref: "/" },
+  { file: "index.html", page: "home", text: "活動概要", currentHref: "/" },
   { file: "entry.html", page: "entry", text: "入部案内", currentHref: "/entry.html" },
   { file: "record.html", page: "record", text: "大会記録", currentHref: "/record.html" },
   { file: "introduce.html", page: "introduce", text: "活動紹介", currentHref: "/introduce.html" },

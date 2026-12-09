@@ -45,7 +45,9 @@ test("CMS snapshot replaces news and records and opens a dynamic notice detail",
 
   await page.goto("/?cms-preview=1");
   await expect(page.locator("#root")).toHaveAttribute("data-cms-sync", "ready");
-  await expect(page.getByRole("region", { name: "お知らせ" }).getByText("CMSからのお知らせ")).toBeVisible();
+  const homeNews = page.getByRole("region", { name: "お知らせ" });
+  await homeNews.scrollIntoViewIfNeeded();
+  await expect(homeNews.getByText("CMSからのお知らせ")).toBeVisible();
 
   await page.goto("/record.html?cms-preview=1");
   await expect(page.locator("#root")).toHaveAttribute("data-cms-sync", "ready");
@@ -57,6 +59,58 @@ test("CMS snapshot replaces news and records and opens a dynamic notice detail",
   await expect(page.getByRole("heading", { level: 1, name: "CMSからのお知らせ" })).toBeVisible();
   await expect(page.getByText("自動同期された本文です。")).toBeVisible();
   await expect(page).toHaveTitle("CMSからのお知らせ｜お知らせ｜東京農工大学将棋部");
+});
+
+test("CMS notices render the news index as the newest notice and a list of older ones", async ({ page }) => {
+  const notices = [
+    {
+      id: "cms-latest",
+      title: "CMSの最新のお知らせ",
+      body: "一段落目の本文です。\n二行目の本文です。\n\n一覧には出ない段落です。",
+      publishedAt: "2026-08-10T13:10:00.000Z",
+      attachments: [
+        {
+          id: "cms-latest-image",
+          path: "/og-image.jpg",
+          alt: "CMSの添付画像",
+          mimeType: "image/jpeg",
+          sizeBytes: 1000,
+          width: 1200,
+          height: 630,
+          responsive: {},
+        },
+      ],
+    },
+    {
+      id: "cms-older",
+      title: "CMSの以前のお知らせ",
+      body: "以前の本文です。",
+      publishedAt: "2026-07-01T00:00:00.000Z",
+      attachments: [],
+    },
+  ];
+  await page.route(cmsNoticesUrl, (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    headers: { "access-control-allow-origin": "*" },
+    body: JSON.stringify({ notices }),
+  }));
+
+  await page.goto("/news.html?cms-preview=1");
+  await expect(page.locator("#root")).toHaveAttribute("data-cms-sync", "ready");
+  const items = page.locator("main li");
+  await expect(items).toHaveCount(2);
+  for (const [index, notice] of notices.entries()) {
+    await expect(items.nth(index).getByRole("heading", { level: 2, name: notice.title })).toBeVisible();
+    await expect(items.nth(index).getByRole("link", { name: notice.title, exact: true }))
+      .toHaveAttribute("href", `/news.html?id=${notice.id}`);
+  }
+  await expect(items.first().getByRole("link", { name: "詳細を見る", exact: true }))
+    .toHaveAttribute("href", `/news.html?id=${notices[0].id}`);
+  await expect(items.first().locator('img[alt="CMSの添付画像"]')).toHaveAttribute("src", "/og-image.jpg");
+  await expect(items.first()).toContainText("二行目の本文です。");
+  await expect(items.first()).not.toContainText("一覧には出ない段落です。");
+  await expect(items.nth(1)).not.toContainText("以前の本文です。");
 });
 
 test("CMS failure retains prerendered fallback records", async ({ page }) => {

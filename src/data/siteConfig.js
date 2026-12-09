@@ -28,20 +28,20 @@ export const features = [
     title: "初心者歓迎",
     description:
       "将棋を始めたばかりでも大丈夫。部員同士でルールや考え方を学び、経験を問わず気軽に参加できます。",
-    motif: "歩",
+    motif: "sprout",
   },
   {
     id: "flexible-schedule",
     title: "柔軟な活動頻度",
     description:
       "授業やアルバイトを優先しながら、自分の予定に合わせて参加できます。無理なく続けられる活動スタイルです。",
-    motif: "時",
+    motif: "clock",
   },
   {
     id: "playing-environment",
     title: "充実の対局環境",
     description:
       "日々の対局に加え、棋譜検討や研究も行えます。初心者から経験者まで、それぞれが成長できる環境です。",
-    motif: "研",
+    motif: "board",
   },
 ];

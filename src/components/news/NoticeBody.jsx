@@ -24,7 +24,7 @@ function renderLine(line, lineIndex) {
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="rounded font-medium text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy"
+        className="editorial-inline-link"
       >
         {url}
         <span className="sr-only">（新しいタブで開く）</span>
@@ -40,7 +40,7 @@ function renderLine(line, lineIndex) {
 
 export default function NoticeBody({ body }) {
   return (
-    <div className="space-y-6 leading-8 text-ink/80">
+    <div className="editorial-article__body">
       {body.split(/\n\s*\n/).map((paragraph, paragraphIndex) => (
         <p key={paragraphIndex}>
           {paragraph.split("\n").map((line, lineIndex) => (

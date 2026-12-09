@@ -19,6 +19,9 @@ const noticeInputs = Object.fromEntries(
 export default defineConfig({
   plugins: [react()],
   base: "./",
+  server: {
+    allowedHosts: ["chapp-1.tail900ab0.ts.net"],
+  },
   build: {
     assetsInlineLimit: 0,
     rollupOptions: {

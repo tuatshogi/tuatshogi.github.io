@@ -21,15 +21,15 @@ export default function NewsSection({ notices = [] }) {
         </header>
         <div className="home-news-content mt-8" data-news-carousel data-stagger-item>
           <NoticeList notices={notices} showPublishedDate layout="carousel" />
-          <div className="home-news-pagination mt-4 flex items-center justify-between gap-6" aria-label="お知らせのページ操作">
-            <div className="flex min-h-10 items-center gap-2" data-news-page-indicators aria-label="お知らせのページ">
+          <div className="home-news-pagination mt-4 flex items-center justify-between gap-6" role="group" aria-label="お知らせのページ操作">
+            <div className="flex min-h-10 items-center gap-2" data-news-page-indicators role="group" aria-label="お知らせのページ">
               <span className="home-news-indicator home-news-indicator--current" aria-hidden="true" />
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" data-news-direction="-1" aria-label="前のお知らせ" aria-controls="home-news-track" disabled className="home-news-control inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink/65 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:cursor-default disabled:opacity-45">
+              <button type="button" data-news-direction="-1" aria-label="前のお知らせ" aria-controls="home-news-track" disabled className="home-news-control m3-icon-btn m3-icon-btn--outlined">
                 <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m12.5 4.5-5.5 5.5 5.5 5.5" /></svg>
               </button>
-              <button type="button" data-news-direction="1" aria-label="次のお知らせ" aria-controls="home-news-track" disabled className="home-news-control inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink/65 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:cursor-default disabled:opacity-45">
+              <button type="button" data-news-direction="1" aria-label="次のお知らせ" aria-controls="home-news-track" disabled className="home-news-control m3-icon-btn m3-icon-btn--filled">
                 <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m7.5 4.5 5.5 5.5-5.5 5.5" /></svg>
               </button>
             </div>

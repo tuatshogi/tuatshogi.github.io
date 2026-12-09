@@ -1,4 +1,5 @@
 import { noticeHref } from "../../data/notices";
+import { noticeCoverImage, noticeExcerpt } from "../../data/publication";
 
 export function formatPublishedDate(value) {
   return new Intl.DateTimeFormat("ja-JP", {
@@ -16,6 +17,69 @@ function formatCardDate(value) {
     day: "2-digit",
     timeZone: "Asia/Tokyo",
   }).format(new Date(value)).replaceAll("/", ".");
+}
+
+// src/client.js (createNoticeList) builds the same markup when CMS data arrives; keep both in sync.
+function NoticeMeta({ notice, showPublishedDate }) {
+  return (
+    <p className="editorial-notice-meta">
+      {showPublishedDate && (
+        <time dateTime={notice.publishedAt} className="editorial-notice-meta__date">
+          {formatPublishedDate(notice.publishedAt)}
+        </time>
+      )}
+      <span className="editorial-notice-meta__badge">お知らせ</span>
+    </p>
+  );
+}
+
+function FeaturedNotice({ notice, showPublishedDate }) {
+  const href = noticeHref(notice.id);
+  const image = noticeCoverImage(notice);
+  const excerpt = noticeExcerpt(notice.body);
+  return (
+    <li className={`editorial-notice-feature${image ? "" : " editorial-notice-feature--text"}`}>
+      {image && (
+        <div className="editorial-notice-feature__media">
+          <picture>
+            {Object.entries(image.responsive ?? {}).filter(([, path]) => path).map(([format, path]) => (
+              <source key={format} type={`image/${format}`} srcSet={path} />
+            ))}
+            <img
+              src={image.path}
+              alt={image.alt}
+              width={image.width}
+              height={image.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        </div>
+      )}
+      <div className="editorial-notice-feature__body">
+        <NoticeMeta notice={notice} showPublishedDate={showPublishedDate} />
+        <h2 className="editorial-notice-feature__title">
+          <a href={href} className="editorial-notice-link">{notice.title}</a>
+        </h2>
+        {excerpt && <p className="editorial-notice-feature__excerpt">{excerpt}</p>}
+        <a href={href} className="editorial-notice-feature__action">
+          詳細を見る
+        </a>
+      </div>
+    </li>
+  );
+}
+
+function NoticeRow({ notice, showPublishedDate }) {
+  const href = noticeHref(notice.id);
+  return (
+    <li className="editorial-notice-row">
+      <NoticeMeta notice={notice} showPublishedDate={showPublishedDate} />
+      <h2 className="editorial-notice-row__title">
+        <a href={href} className="editorial-notice-link">{notice.title}</a>
+      </h2>
+    </li>
+  );
 }
 
 export default function NoticeList({ notices = [], limit, showPublishedDate = true, layout = "list" }) {
@@ -43,7 +107,7 @@ export default function NoticeList({ notices = [], limit, showPublishedDate = tr
 
     const emptyClassName = isCardLayout
       ? "rounded-xl border border-dashed border-[#C4C6CE] bg-white/70 px-5 py-8 text-center text-[#626B77]"
-      : "rounded-xl border border-dashed border-line bg-white/60 px-5 py-8 text-center text-ink/65";
+      : "editorial-empty";
     return <p {...syncAttributes} className={emptyClassName}>現在、お知らせはありません。</p>;
   }
 
@@ -54,20 +118,19 @@ export default function NoticeList({ notices = [], limit, showPublishedDate = tr
           <li key={notice.id} className={isCarouselLayout ? "home-news-slide" : "min-w-0"}>
             <a
               href={noticeHref(notice.id)}
-              className="group flex h-full min-h-[clamp(172px,42svh,360px)] flex-col rounded-xl border border-[#E4E7E2] bg-white p-5 shadow-[0_2px_8px_-2px_rgba(17,40,64,0.05)] transition-[border-radius,transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:rounded-2xl hover:border-[#D99B52] hover:shadow-[0_10px_24px_-12px_rgba(17,40,64,0.22)] focus-visible:rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 motion-reduce:transition-none"
+              className="m3-card group"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full bg-[#F3F4F1] px-2.5 py-1 text-[11px] font-semibold leading-4 text-[#112840]">お知らせ</span>
+                <span className="m3-chip">お知らせ</span>
                 {showPublishedDate && (
                   <time dateTime={notice.publishedAt} className="shrink-0 text-xs text-[#626B77]">
                     {formatCardDate(notice.publishedAt)}
                   </time>
                 )}
               </div>
-              <h3 className="mt-4 flex-1 font-mincho text-base font-bold leading-7 text-[#112840] transition-colors group-hover:text-[#85530E]">
+              <h3 className="mt-4 flex-1 font-mincho text-base font-bold leading-7 text-[#112840]">
                 {notice.title}
               </h3>
-              <span aria-hidden="true" className="mt-3 self-end text-lg text-[#626B77] transition-transform group-hover:translate-x-1 group-hover:text-[#85530E]">→</span>
             </a>
           </li>
         ))}
@@ -75,29 +138,21 @@ export default function NoticeList({ notices = [], limit, showPublishedDate = tr
     );
   }
 
+  const [latestNotice, ...pastNotices] = visibleNotices;
   return (
-    <ul {...syncAttributes} className="divide-y divide-line rounded-xl border border-line bg-white">
-      {visibleNotices.map((notice) => (
-        <li key={notice.id} className="px-5 py-5 md:flex md:items-center md:gap-6 md:px-6">
-          {showPublishedDate && (
-            <time dateTime={notice.publishedAt} className="shrink-0 text-sm text-ink/60">
-              {formatPublishedDate(notice.publishedAt)}
-            </time>
-          )}
-          <a
-            href={noticeHref(notice.id)}
-            className="mt-2 block flex-1 font-bold text-sumi underline decoration-transparent underline-offset-4 hover:decoration-sumi/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy md:mt-0"
-          >
-            {notice.title}
-          </a>
-          <a
-            href={noticeHref(notice.id)}
-            className="mt-3 inline-flex min-h-11 items-center rounded-md border border-navy/30 px-4 py-2 text-sm font-bold text-navy hover:bg-navy/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy md:mt-0"
-          >
-            詳細を見る
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div {...syncAttributes} className="editorial-notice-index">
+      <ul className="editorial-notice-feature-list">
+        <FeaturedNotice notice={latestNotice} showPublishedDate={showPublishedDate} />
+      </ul>
+      {pastNotices.length > 0 && (
+        <>
+          <ul className="editorial-notice-rows">
+            {pastNotices.map((notice) => (
+              <NoticeRow key={notice.id} notice={notice} showPublishedDate={showPublishedDate} />
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
   );
 }

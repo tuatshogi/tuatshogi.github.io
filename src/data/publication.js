@@ -50,3 +50,16 @@ export function isPublicationDue(publishedAt, now = Date.now()) {
 export function noticeHref(id) {
   return `/news.html?id=${encodeURIComponent(id)}`;
 }
+
+// The news index shows the first paragraph of the newest notice, keeping its line breaks.
+export function noticeExcerpt(body, maxLength = 120) {
+  const lines = body.trim().split(/\n\s*\n/, 1)[0].split("\n").map((line) => line.trim()).filter(Boolean);
+  const characters = Array.from(lines.join("\n"));
+  return characters.length > maxLength
+    ? `${characters.slice(0, maxLength).join("").trimEnd()}…`
+    : characters.join("");
+}
+
+export function noticeCoverImage(notice) {
+  return notice.attachments.find((attachment) => !attachment.expired && attachment.path);
+}

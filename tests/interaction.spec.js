@@ -31,6 +31,6 @@ test("mobile menu keeps its keyboard and breakpoint behavior", async ({ page }) 
   await expect(button).toHaveAttribute("aria-expanded", "false");
 
   await button.click();
-  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.setViewportSize({ width: 1280, height: 900 });
   await expect(button).toHaveAttribute("aria-expanded", "false");
 });

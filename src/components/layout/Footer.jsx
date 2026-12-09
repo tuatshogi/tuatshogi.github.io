@@ -10,7 +10,7 @@ export default function Footer() {
         <div className="grid gap-10 border-b border-white/10 pb-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-5">
             <a href="/" className="inline-flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-              <img src={emblemImage.fallback} alt="" width={emblemImage.width} height={emblemImage.height} className="h-10 w-10 object-contain" />
+              <img src={emblemImage.fallback} alt="" width={emblemImage.width} height={emblemImage.height} loading="lazy" decoding="async" className="h-10 w-10 object-contain" />
               <span className="font-mincho text-lg font-bold tracking-wide">{siteConfig.clubName}</span>
             </a>
             <div className="mt-5 flex flex-col items-start gap-3 text-sm text-white/70">
@@ -27,7 +27,7 @@ export default function Footer() {
               <li key={item.href}>
                 <a
                   href={item.href}
-                  className="relative inline-flex min-h-10 items-center rounded px-2 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white after:pointer-events-none after:absolute after:inset-x-2 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-white after:transition-transform after:duration-300 after:ease-out hover:after:scale-x-100 focus-visible:after:scale-x-100 motion-reduce:after:transition-none"
+                  className="m3-nav-link -ml-3.5 hover:text-white"
                 >
                   {item.label}
                 </a>
@@ -38,8 +38,8 @@ export default function Footer() {
 
           <div className="lg:col-span-3">
             <h2 className="mb-4 font-mincho text-base font-bold">公式SNS</h2>
-            <a href={siteConfig.xUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white/10 px-4 py-2 text-sm text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-              公式X（旧Twitter）を見る<span aria-hidden="true">↗</span><span className="sr-only">（新しいタブで開く）</span>
+            <a href={siteConfig.xUrl} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn--tonal-dark m3-on-dark text-sm">
+              公式X（旧Twitter）を見る<span className="sr-only">（新しいタブで開く）</span>
             </a>
           </div>
         </div>
