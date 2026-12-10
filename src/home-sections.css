@@ -533,3 +533,39 @@
     max-width: min(620px, calc(50vw + 60px - max(0px, (100vw - 1200px) / 2) - 72px));
   }
 }
+
+/* Depth (src/home-depth.js): below the hero, surfaces sit at different heights by colour. --depth sets how far an element lags
+   behind the scroll (further away: headings, gold rules) or runs ahead of it (nearer: the navy and green surfaces, the call to
+   action), and the nearer a surface, the deeper its shadow. Each section also lies over the one before it, casting a shadow up. */
+@property --depth { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --bg-depth { syntax: "<number>"; inherits: false; initial-value: 0; }
+.home-editorial > section,
+.home-news-section.home-screen-section { box-shadow: 0 -28px 56px -28px rgb(11 26 42 / 32%), 0 -1px 0 rgb(255 255 255 / 35%); }
+.home-editorial .home-section-heading { --depth: 0.055; }
+.home-editorial .home-section-heading h2 { text-shadow: 0 1px 0 rgb(255 255 255 / 45%), 0 14px 28px rgb(11 26 42 / 16%); }
+
+.home-editorial .join-section { --bg-depth: 0.154; }
+.home-editorial .join-section::before { translate: 0 var(--depth-shift, 0px); }
+.join-main > div:first-child { --depth: 0.022; }
+.join-points > li { --depth: -0.028; }
+.join-points > li:nth-child(2) { --depth: -0.044; }
+.join-points > li:nth-child(3) { --depth: -0.061; }
+.join-point__mark { text-shadow: 0 2px 0 rgb(255 255 255 / 35%), 0 10px 18px rgb(29 69 33 / 30%); }
+.join-actions { --depth: -0.066; }
+.join-actions .m3-btn--filled { box-shadow: 0 18px 34px -12px rgb(11 26 42 / 55%), 0 4px 10px rgb(11 26 42 / 18%); }
+
+.activity-tile { box-shadow: 0 1px 0 rgb(255 255 255 / 55%) inset, 0 14px 30px -14px rgb(11 26 42 / 30%), 0 3px 8px rgb(11 26 42 / 8%); }
+.activity-tile--wide { --depth: 0.017; }
+.activity-tile--day { --depth: -0.072; box-shadow: 0 28px 56px -16px rgb(11 26 42 / 55%), 0 8px 18px rgb(11 26 42 / 25%); }
+.activity-tile--fee { --depth: -0.05; box-shadow: 0 24px 48px -16px rgb(29 69 33 / 55%), 0 6px 14px rgb(11 26 42 / 20%); }
+
+.home-editorial .visit-flow-card { box-shadow: 0 1px 0 rgb(255 255 255 / 60%) inset, 0 18px 36px -16px rgb(11 26 42 / 32%), 0 3px 8px rgb(11 26 42 / 8%); }
+.visit-flow-steps > li:first-child { --depth: -0.017; }
+.visit-flow-steps > li:last-child { --depth: -0.044; }
+.visit-flow-connector { --depth: 0.077; }
+.visit-flow-contact { --depth: 0; box-shadow: 0 22px 44px -14px rgb(11 26 42 / 60%), 0 6px 14px rgb(11 26 42 / 22%); }
+.visit-flow-actions { --depth: -0.055; }
+
+.home-news-section header { --depth: 0.044; }
+.home-news-section .home-news-content { --depth: -0.028; }
+.home-news-section .home-news-slide > a { box-shadow: 0 22px 44px -18px rgb(0 0 0 / 55%), 0 4px 10px rgb(0 0 0 / 18%); }

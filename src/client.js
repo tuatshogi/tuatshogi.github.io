@@ -673,3 +673,11 @@ if (heroStage && "gpu" in navigator) {
     .then(({ mountHeroPiece }) => mountHeroPiece(heroStage.closest("section")))
     .catch(() => {});
 }
+
+// Sections below the hero move at different speeds by colour as the page scrolls; loaded only where motion is welcome.
+const depthRoots = Array.from(document.querySelectorAll(".home-editorial, .home-news-section"));
+if (depthRoots.length && !reducedMotionQuery.matches) {
+  import("./home-depth.js")
+    .then(({ mountDepth }) => mountDepth(depthRoots))
+    .catch(() => {});
+}
