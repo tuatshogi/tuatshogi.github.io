@@ -675,7 +675,7 @@ if (heroStage && "gpu" in navigator) {
 }
 
 // Sections below the hero move at different speeds by colour as the page scrolls; loaded only where motion is welcome.
-const depthRoots = Array.from(document.querySelectorAll(".home-editorial, .home-news-section"));
+const depthRoots = Array.from(document.querySelectorAll("[data-home-page=\"true\"] main > section:first-child, .home-editorial, .home-news-section"));
 if (depthRoots.length && !reducedMotionQuery.matches) {
   import("./home-depth.js")
     .then(({ mountDepth }) => mountDepth(depthRoots))

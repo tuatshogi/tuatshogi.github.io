@@ -3,6 +3,9 @@
 // a --bg-depth get the same shift as --depth-shift for a pseudo-element backdrop. Uses the `translate` property, so it adds to the
 // reveal transforms instead of replacing them. Loaded only without reduced motion.
 const MAX_SHIFT = 60;
+// Sections with a --lag fall behind the scroll once their centre has passed the middle of the screen, up to this far, so the
+// section after each one (stacked above it in home-sections.css) slides up over it. Lags shrink down the page, so no gap opens.
+const MAX_LAG = 260;
 
 export function mountDepth(roots) {
   const layers = [];
@@ -11,7 +14,10 @@ export function mountDepth(roots) {
       const style = getComputedStyle(element);
       const depth = parseFloat(style.getPropertyValue("--depth"));
       const backdrop = parseFloat(style.getPropertyValue("--bg-depth"));
-      if (depth) layers.push({ element, depth, apply: (shift) => { element.style.translate = `0 ${shift}px`; } });
+      const lag = parseFloat(style.getPropertyValue("--lag"));
+      const move = (shift) => { element.style.translate = `0 ${shift}px`; };
+      if (depth) layers.push({ element, depth, apply: move });
+      if (lag) layers.push({ element, depth: lag, lag: true, apply: move });
       if (backdrop) layers.push({ element, depth: backdrop, apply: (shift) => element.style.setProperty("--depth-shift", `${shift}px`) });
     });
   });
@@ -35,7 +41,10 @@ export function mountDepth(roots) {
     const middle = window.scrollY + window.innerHeight / 2;
     const scale = motion.matches ? 0 : phone.matches ? 0.5 : 1;
     layers.forEach((layer, index) => {
-      const shift = Math.max(-MAX_SHIFT, Math.min(MAX_SHIFT, (centres[index] - middle) * layer.depth * scale));
+      const away = centres[index] - middle;
+      const shift = layer.lag
+        ? Math.min(MAX_LAG * scale, Math.max(0, -away) * layer.depth * scale)
+        : Math.max(-MAX_SHIFT, Math.min(MAX_SHIFT, away * layer.depth * scale));
       layer.apply(Math.round(shift * 10) / 10);
     });
   };

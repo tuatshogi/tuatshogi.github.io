@@ -539,21 +539,18 @@
    action), and the nearer a surface, the deeper its shadow. Each section also lies over the one before it, casting a shadow up. */
 @property --depth { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --bg-depth { syntax: "<number>"; inherits: false; initial-value: 0; }
-/* The backgrounds themselves sit at two levels, alternating: raised surfaces (activity, news) lie over their neighbours and cast
-   shadows on them both ways, sunken ones (recruitment, visit) are shaded in at their edges. Each board grid also scrolls at its
-   level's speed (--bg-depth shifts background-position through --depth-shift), so the grids part at every seam. */
-.home-editorial > .join-section,
-.home-editorial > .visit-flow-section {
-  z-index: 0;
-  --bg-depth: .12;
-  box-shadow: inset 0 22px 36px -22px rgb(11 26 42 / 30%), inset 0 -22px 36px -22px rgb(11 26 42 / 30%);
-}
-.home-editorial > .activity-section,
-.home-news-section.home-screen-section {
-  z-index: 2;
-  --bg-depth: -.1;
-  box-shadow: 0 -30px 54px -26px rgb(11 26 42 / 45%), 0 30px 54px -26px rgb(11 26 42 / 45%), 0 -1px 0 rgb(255 255 255 / 40%);
-}
+@property --lag { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* The backgrounds themselves are stacked like sheets: each section lies one level above the one before it, casts a deeper shadow up
+   onto it, falls behind the scroll by --lag once past the middle of the screen so the next one slides over it, and its board grid
+   scrolls faster the higher it sits (--bg-depth shifts background-position through --depth-shift), so
+   the grids part at every seam. */
+/* The hero is the bottom sheet: it falls behind the most. */
+[data-home-page="true"] main > section:first-child { --lag: .4; }
+.home-editorial > .join-section { z-index: 1; --lag: .3; --bg-depth: .2; box-shadow: 0 -22px 40px -24px rgb(11 26 42 / 28%); }
+.home-editorial > .activity-section { z-index: 2; --lag: .2; --bg-depth: .07; box-shadow: 0 -28px 50px -26px rgb(11 26 42 / 36%), 0 -1px 0 rgb(255 255 255 / 35%); }
+.home-editorial > .visit-flow-section { z-index: 3; --lag: .1; --bg-depth: -.06; box-shadow: 0 -34px 60px -28px rgb(11 26 42 / 44%), 0 -1px 0 rgb(255 255 255 / 40%); }
+.home-news-section.home-screen-section { z-index: 4; --bg-depth: -.2; box-shadow: 0 -40px 70px -30px rgb(11 26 42 / 55%), 0 -1px 0 rgb(255 255 255 / 30%); }
+[data-home-page="true"] > footer { position: relative; z-index: 5; box-shadow: 0 -46px 80px -32px rgb(0 0 0 / 65%), 0 -1px 0 rgb(255 255 255 / 10%); }
 .home-editorial .home-section-heading { --depth: 0.055; }
 .home-editorial .home-section-heading h2 { text-shadow: 0 1px 0 rgb(255 255 255 / 45%), 0 14px 28px rgb(11 26 42 / 16%); }
 
