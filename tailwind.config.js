@@ -5,7 +5,7 @@ export default {
     extend: {
       colors: {
         sumi: "#0F172A",
-        navy: "#0F3350",
+        navy: "#0a2236",
         warmWhite: "#F8FAF8",
         paper: "#FFFFFF",
         ink: "#272A2A",

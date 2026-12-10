@@ -138,13 +138,13 @@ assert.equal(
 );
 
 const indexHtml = await readFile(resolve(projectRoot, "index.html"), "utf8");
-assert.match(indexHtml, /<source\b[^>]*type="image\/avif"/, "index.html: Hero AVIF source is missing");
-assertImageAttributes(imageTagByAsset(indexHtml, "hero"), "index.html: Hero image", {
-  width: "1254",
-  height: "1254",
-  loading: "eager",
-  decoding: "async",
-  fetchPriority: "high",
+assertImageAttributes(imageTagByAsset(indexHtml, "hero-emblem-brush"), "index.html: Hero emblem", {
+  width: "512",
+  height: "512",
+});
+assertImageAttributes(imageTagByAsset(indexHtml, "hero-shogibu-brush"), "index.html: Hero lettering", {
+  width: "2900",
+  height: "1444",
 });
 assertImageAttributes(imageTagByAsset(indexHtml, "emblem"), "index.html: header emblem", {
   width: "72",
@@ -181,6 +181,20 @@ for (const htmlFile of htmlFiles) {
   }
 }
 
+// Scripts load further assets themselves (lazy chunks, the hero's glyph data): follow asset names in referenced scripts.
+{
+  const allAssets = await readdir(assetsRoot);
+  const pending = [...referencedAssets].filter((fileName) => extname(fileName) === ".js");
+  while (pending.length) {
+    const script = await readFile(resolve(assetsRoot, pending.pop()), "utf8");
+    for (const fileName of allAssets) {
+      if (referencedAssets.has(fileName) || !script.includes(fileName)) continue;
+      referencedAssets.add(fileName);
+      if (extname(fileName) === ".js") pending.push(fileName);
+    }
+  }
+}
+
 for (const cssFile of [...referencedAssets].filter((fileName) => extname(fileName) === ".css")) {
   const css = await readFile(resolve(assetsRoot, cssFile), "utf8");
   for (const match of css.matchAll(/url\(["']?([^"')]+)["']?\)/gi)) {
@@ -198,14 +212,13 @@ const assetFiles = await readdir(assetsRoot);
 const imageAssetFiles = assetFiles.filter((fileName) =>
   [".avif", ".webp", ".jpg", ".jpeg", ".png"].includes(extname(fileName).toLowerCase()),
 );
-assert.equal(imageAssetFiles.length, 37, "assets/: expected exactly 37 responsive image files");
+assert.equal(imageAssetFiles.length, 28, "assets/: expected exactly 28 image files");
 
 const expectedImageWidths = {
   "activity-room": { avif: [640, 960, 1280, 1600], webp: [640, 960, 1280, 1600] },
   "activity-tournament": { avif: [640, 960, 1280], webp: [640, 960, 1280] },
   "campus-map": { avif: [640, 960, 1280], webp: [640, 960, 1280] },
   emblem: { webp: [72, 96, 144] },
-  hero: { avif: [480, 640, 768, 1024, 1254], webp: [480, 640, 768, 1024, 1254] },
   logo: { webp: [160, 280, 320, 560] },
 };
 
@@ -244,8 +257,10 @@ assert(javaScriptFiles.length > 0, "No client JavaScript bundle was generated");
 for (const fileName of javaScriptFiles) {
   const source = await readFile(resolve(assetsRoot, fileName));
   const gzipBytes = gzipSync(source).length;
-  // Page-aware CMS synchronization keeps the shared bundle small; allow a 5.5 kB compressed budget.
-  assert(gzipBytes <= 5.5 * 1024, `assets/${fileName}: gzip size exceeds 5.5 kB (${gzipBytes} bytes)`);
+  // The shared bundle carries CMS sync plus the home intro and menu; the WebGPU hero is a separate chunk loaded only where
+  // WebGPU exists. Compressed budgets for each.
+  const budget = fileName.startsWith("hero-piece-webgpu-") ? 7.5 : 9;
+  assert(gzipBytes <= budget * 1024, `assets/${fileName}: gzip size exceeds ${budget} kB (${gzipBytes} bytes)`);
 }
 
 console.log(

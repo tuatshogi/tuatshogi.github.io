@@ -25,20 +25,36 @@ if (menuToggle && mobileNavigation) {
 
   const isMenuOpen = () => menuToggle.getAttribute("aria-expanded") === "true";
 
+  // The island opens and closes as a circle centred on the menu button; its radius reaches the farthest corner plus the shadow.
+  const placeMenuOrigin = () => {
+    const button = menuToggle.getBoundingClientRect();
+    const island = mobileNavigation.getBoundingClientRect();
+    const x = button.left + button.width / 2 - island.left;
+    const y = button.top + button.height / 2 - island.top;
+    const radius = Math.max(
+      Math.hypot(x, y),
+      Math.hypot(island.width - x, y),
+      Math.hypot(x, island.height - y),
+      Math.hypot(island.width - x, island.height - y),
+    ) + 48;
+    mobileNavigation.style.setProperty("--menu-origin-x", `${x}px`);
+    mobileNavigation.style.setProperty("--menu-origin-y", `${y}px`);
+    mobileNavigation.style.setProperty("--menu-radius", `${radius}px`);
+  };
+
   const setMenuOpen = (open, { restoreFocus = false } = {}) => {
     menuToggle.setAttribute("aria-expanded", String(open));
     mobileNavigation.setAttribute("aria-hidden", String(!open));
     mobileNavigation.inert = !open;
-    mobileNavigation.classList.toggle("visible", open);
-    mobileNavigation.classList.toggle("max-h-96", open);
-    mobileNavigation.classList.toggle("invisible", !open);
-    mobileNavigation.classList.toggle("max-h-0", !open);
+    mobileNavigation.classList.toggle("is-open", open);
 
     if (!open && restoreFocus) {
       menuToggle.focus();
     }
   };
 
+  placeMenuOrigin();
+  window.addEventListener("resize", placeMenuOrigin, { passive: true });
   menuToggle.addEventListener("click", () => setMenuOpen(!isMenuOpen()));
 
   for (const link of menuLinks) {
@@ -159,11 +175,11 @@ if (homeNewsSection) {
         ? 1
         : Math.min(1, Math.max(0, (viewportHeight - rect.top) / (viewportHeight - finishAt)));
 
-    homeNewsSection.style.setProperty("--home-news-background", `rgb(${mixRgb([247, 245, 239], [17, 40, 64], progress)})`);
-    homeNewsSection.style.setProperty("--home-news-heading", `rgb(${mixRgb([17, 40, 64], [249, 249, 248], progress)})`);
+    homeNewsSection.style.setProperty("--home-news-background", `rgb(${mixRgb([212, 215, 218], [11, 26, 42], progress)})`);
+    homeNewsSection.style.setProperty("--home-news-heading", `rgb(${mixRgb([11, 26, 42], [249, 249, 248], progress)})`);
     homeNewsSection.style.setProperty("--home-news-action", `rgb(${mixRgb([133, 83, 14], [226, 184, 108], progress)})`);
-    homeNewsSection.style.setProperty("--home-news-indicator", `rgb(${mixRgb([17, 40, 64], [226, 184, 108], progress)})`);
-    homeNewsSection.style.setProperty("--home-news-border", `rgb(${mixRgb([228, 231, 226], [77, 87, 100], progress)})`);
+    homeNewsSection.style.setProperty("--home-news-indicator", `rgb(${mixRgb([11, 26, 42], [226, 184, 108], progress)})`);
+    homeNewsSection.style.setProperty("--home-news-border", `rgb(${mixRgb([186, 191, 196], [77, 87, 100], progress)})`);
   };
 
   const scheduleScrollColorUpdate = () => {
@@ -289,7 +305,7 @@ if (rootElement) {
         return list;
       }
       const emptyClassName = isCardLayout
-        ? "rounded-xl border border-dashed border-[#C4C6CE] bg-white/70 px-5 py-8 text-center text-[#626B77]"
+        ? "rounded-xl border border-dashed border-[#C4C6CE] bg-white/70 px-5 py-8 text-center text-[#4E5661]"
         : "editorial-empty";
       return syncAttributes(element("p", emptyClassName, "現在、お知らせはありません。"));
     }
@@ -305,11 +321,11 @@ if (rootElement) {
         const meta = element("div", "flex items-center justify-between gap-2");
         meta.append(element("span", "m3-chip", "お知らせ"));
         if (showPublishedDate) {
-          const time = element("time", "shrink-0 text-xs text-[#626B77]", formatCardDate(notice.publishedAt));
+          const time = element("time", "shrink-0 text-xs text-[#4E5661]", formatCardDate(notice.publishedAt));
           time.dateTime = notice.publishedAt;
           meta.append(time);
         }
-        const title = element("h3", "mt-4 flex-1 font-mincho text-base font-bold leading-7 text-[#112840]", notice.title);
+        const title = element("h3", "mt-4 flex-1 font-mincho text-base font-bold leading-7 text-[#0b1a2a]", notice.title);
         card.append(meta, title);
         item.append(card);
         list.append(item);
@@ -648,4 +664,12 @@ if (rootElement) {
       if (document.visibilityState === "visible") scheduleSync();
     });
   }
+}
+
+// Draw the hero piece as a solid 3D piece where WebGPU is available; the module loads only then.
+const heroStage = document.querySelector(".home-hero-stage");
+if (heroStage && "gpu" in navigator) {
+  import("./hero-piece-webgpu.js")
+    .then(({ mountHeroPiece }) => mountHeroPiece(heroStage.closest("section")))
+    .catch(() => {});
 }

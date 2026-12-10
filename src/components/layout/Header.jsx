@@ -22,7 +22,7 @@ export default function Header({ currentPage = "home" }) {
   const desktopItems = navigationItems.filter((item) => !item.external && item.page !== "home");
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#112840]/95 text-white shadow-md backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0b1a2a]/95 text-white shadow-md backdrop-blur-md">
       <div className="mx-auto flex h-[72px] max-w-site items-center gap-3 px-5 md:h-20 md:gap-5 md:px-8 lg:px-12">
         <a
           href="/"
@@ -61,16 +61,6 @@ export default function Header({ currentPage = "home" }) {
           </ul>
         </nav>
 
-        <a
-          href={siteConfig.cta.visitDmHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="m3-btn m3-btn--green m3-header-cta ml-auto shrink-0 font-bold xl:ml-0"
-        >
-          見学・体験を相談
-          <span className="sr-only">（新しいタブで開く）</span>
-        </a>
-
         <button
           type="button"
           data-menu-toggle
@@ -80,7 +70,9 @@ export default function Header({ currentPage = "home" }) {
           aria-controls="mobile-navigation"
         >
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-            <path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" />
+            <rect className="m3-menu-toggle__bar" x="3" y="6" width="18" height="2" />
+            <rect className="m3-menu-toggle__bar" x="3" y="11" width="18" height="2" />
+            <rect className="m3-menu-toggle__bar" x="3" y="16" width="18" height="2" />
           </svg>
         </button>
       </div>
@@ -90,9 +82,9 @@ export default function Header({ currentPage = "home" }) {
         aria-label="モバイルナビゲーション"
         aria-hidden="true"
         inert={true}
-        className="absolute inset-x-0 top-full invisible max-h-0 overflow-hidden bg-[#112840] shadow-lg transition-[max-height,visibility] duration-300 xl:hidden"
+        className="m3-menu-island xl:hidden"
       >
-        <ul className="space-y-1 px-5 py-4">
+        <ul className="space-y-1 p-3">
           {navigationItems.map((item) => (
             <li key={item.href}>
               <NavigationLink

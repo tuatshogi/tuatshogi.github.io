@@ -17,11 +17,11 @@ function PageContent({ page, notices, notice, records }) {
   return (
     <>
       <HeroSection />
-      <NewsSection notices={notices} />
       <div className="home-editorial">
         <AboutSection />
         <HomeDetailsSection />
       </div>
+      <NewsSection notices={notices} />
     </>
   );
 }

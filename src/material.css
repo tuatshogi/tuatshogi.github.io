@@ -4,16 +4,16 @@
  * Loaded last so it restyles the existing control classes without changing their markup.
  */
 :root {
-  --m3-primary: #112840;
-  --m3-on-primary: #f7f5ef;
-  --m3-secondary-container: #e9eee8;
-  --m3-on-secondary-container: #112840;
-  --m3-surface-low: #fafbf7;
+  --m3-primary: #0b1a2a;
+  --m3-on-primary: #f2f4f5;
+  --m3-secondary-container: #c9d2c6;
+  --m3-on-secondary-container: #0b1a2a;
+  --m3-surface-low: #e2e5e7;
   --m3-outline: #7d8590;
-  --m3-outline-variant: #e0ded5;
-  --m3-on-surface: #112840;
-  --m3-on-surface-variant: #59645f;
-  --m3-green: #2d6846;
+  --m3-outline-variant: #b4b9be;
+  --m3-on-surface: #0b1a2a;
+  --m3-on-surface-variant: #47514c;
+  --m3-green: #1e4630;
   --m3-shape-card: 12px;
   --m3-shape-chip: 8px;
   --m3-elevation-1: 0 1px 2px rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%);
@@ -218,13 +218,13 @@
 }
 
 .m3-icon-btn--outlined:disabled {
-  border-color: rgb(17 40 64 / 12%);
-  color: rgb(17 40 64 / 38%);
+  border-color: rgb(11 26 42 / 12%);
+  color: rgb(11 26 42 / 38%);
 }
 
 .m3-icon-btn--filled:disabled {
-  background-color: rgb(17 40 64 / 12%);
-  color: rgb(17 40 64 / 38%);
+  background-color: rgb(11 26 42 / 12%);
+  color: rgb(11 26 42 / 38%);
 }
 
 .m3-icon-btn:disabled::before { display: none; }
@@ -247,10 +247,37 @@
 .m3-nav-link--block { display: flex; width: 100%; min-height: 44px; }
 
 /* Header controls: display is set here because this file loads after the Tailwind utilities. */
-.m3-header-cta { display: none; font-size: 14px; padding: 0 20px; }
-.m3-header-cta > span[aria-hidden] { font-size: 14px; }
-@media (min-width: 640px) { .m3-header-cta { display: inline-flex; } }
 @media (min-width: 1280px) { .m3-menu-toggle { display: none; } }
+
+/* Menu button: the three bars fold into a cross while the menu is open. */
+.m3-menu-toggle__bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .3s cubic-bezier(.2, 0, 0, 1), opacity .2s linear;
+}
+.m3-menu-toggle[aria-expanded="true"] .m3-menu-toggle__bar:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+.m3-menu-toggle[aria-expanded="true"] .m3-menu-toggle__bar:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.m3-menu-toggle[aria-expanded="true"] .m3-menu-toggle__bar:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+
+/* Mobile menu: a floating island under the header that grows as a circle out of the menu button (origin and radius set by client.js). */
+.m3-menu-island {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 12px;
+  width: min(320px, calc(100vw - 24px));
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 28px;
+  background: #0b1a2a;
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 45%);
+  clip-path: circle(0px at var(--menu-origin-x, 100%) var(--menu-origin-y, 0px));
+  visibility: hidden;
+  transition: clip-path .35s cubic-bezier(.3, 0, .8, .15), visibility 0s linear .35s;
+}
+.m3-menu-island.is-open {
+  clip-path: circle(var(--menu-radius, 150%) at var(--menu-origin-x, 100%) var(--menu-origin-y, 0px));
+  visibility: visible;
+  transition: clip-path .5s cubic-bezier(.2, 0, 0, 1), visibility 0s;
+}
 
 /* Cards: M3 medium shape. */
 .m3-card,
@@ -349,7 +376,7 @@ a.m3-card:focus-visible { outline: 3px solid var(--m3-primary); outline-offset: 
 
 /* Top page news: carousel controls and cards (override the older rules in index.css / home-sections.css). */
 /* The news section scrolls from paper to navy (client.js sets --home-news-*), so its controls follow those variables. */
-.home-news-section { --m3-news-on: var(--home-news-heading, #112840); --m3-news-bg: var(--home-news-background, #f3f4f1); }
+.home-news-section { --m3-news-on: var(--home-news-heading, #0b1a2a); --m3-news-bg: var(--home-news-background, #d2d5d8); }
 .home-news-section .m3-icon-btn--outlined { border-color: color-mix(in srgb, var(--m3-news-on) 55%, transparent); background: transparent; color: var(--m3-news-on); }
 .home-news-section .m3-icon-btn--filled { border: 0; background: var(--m3-news-on); color: var(--m3-news-bg); }
 .home-news-section .m3-icon-btn--outlined:disabled { border-color: color-mix(in srgb, var(--m3-news-on) 12%, transparent); color: color-mix(in srgb, var(--m3-news-on) 38%, transparent); }
@@ -360,12 +387,12 @@ a.m3-card:focus-visible { outline: 3px solid var(--m3-primary); outline-offset: 
 .home-news-section .home-news-more-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; box-shadow: none; }
 /*
  * Square corners site-wide: every component except buttons drops its rounding. Buttons (and their
- * state layers), the ripple circle and the hero's ink specks keep their shapes. !important because
+ * state layers), the ripple circle, the hero's ink specks and the mobile menu island keep their shapes. !important because
  * the radii come from many places, including Tailwind utilities in the markup.
  */
-body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action, .m3-ripple, .home-hero-speck),
-body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action)::before,
-body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action)::after {
+body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action, .m3-ripple, .home-hero-speck, .m3-menu-island, .home-hero-ripple, .home-hero-shock, .home-hero-drop),
+body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action, .home-hero-drop)::before,
+body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action, .home-hero-drop)::after {
   border-radius: 0 !important;
 }
 .home-editorial .home-news-slide > a.m3-card:hover { box-shadow: var(--m3-elevation-1); }

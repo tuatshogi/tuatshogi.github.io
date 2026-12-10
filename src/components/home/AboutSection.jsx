@@ -2,6 +2,9 @@ import FeatureCard from "./FeatureCard";
 import { features, siteConfig } from "../../data/siteConfig";
 import SectionHeading from "./SectionHeading";
 
+// The Mincho subsets in src/assets/fonts include only these numerals; add glyphs before adding a fourth point.
+const kanjiNumerals = ["一", "二", "三"];
+
 export default function AboutSection() {
   return (
     <section className="home-screen-section join-section" aria-labelledby="about-title" data-stagger-group>
@@ -15,9 +18,9 @@ export default function AboutSection() {
           </div>
 
           <ol className="join-points">
-            {features.map((feature) => (
+            {features.map((feature, index) => (
               <li key={feature.id} data-stagger-item>
-                <FeatureCard {...feature} />
+                <FeatureCard title={feature.title} numeral={kanjiNumerals[index]} />
               </li>
             ))}
           </ol>

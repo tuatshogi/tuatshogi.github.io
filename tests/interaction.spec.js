@@ -13,7 +13,7 @@ test("mobile menu keeps its keyboard and breakpoint behavior", async ({ page }) 
   await button.click();
   await expect(button).toHaveAttribute("aria-expanded", "true");
   await expect(navigation).toHaveAttribute("aria-hidden", "false");
-  await expect(navigation).toHaveClass(/max-h-96/);
+  await expect(navigation).toHaveClass(/is-open/);
 
   await navigation.evaluate((element) => {
     element.addEventListener("click", (event) => event.preventDefault(), {

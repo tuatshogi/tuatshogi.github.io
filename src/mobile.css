@@ -48,7 +48,7 @@
 
   .home-news-section .home-news-indicator--current::before {
     width: 28px;
-    background: var(--home-news-indicator, #112840);
+    background: var(--home-news-indicator, #0b1a2a);
   }
 
   [data-news-page-indicators] { gap: 0; }

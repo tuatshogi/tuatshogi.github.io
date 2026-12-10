@@ -1,12 +1,12 @@
 /* Figma: GWAggWVaNf0L990xWhArXb — scoped to recruitment, activity, and visit sections. */
 .home-editorial {
   container: home-sections / inline-size;
-  --editorial-ink: #112840;
-  --editorial-paper: #f7f5ef;
-  --editorial-sage: #e9eee8;
+  --editorial-ink: #0b1a2a;
+  --editorial-paper: #d4d7da;
+  --editorial-sage: #c9d2c6;
   --editorial-gold: #bc9865;
   --editorial-grid-size: 400px;
-  --editorial-grid-line: rgb(17 40 64 / 8%);
+  --editorial-grid-line: rgb(11 26 42 / 8%);
   font-family: "Shippori Mincho", "Noto Serif JP", serif;
   color: var(--editorial-ink);
 }
@@ -77,15 +77,15 @@
 .home-editorial-link:hover { opacity: .75; }
 .home-editorial-link:active { transform: scale(.97); }
 .home-editorial :is(a, button):focus-visible {
-  outline: 2px solid #112840;
+  outline: 2px solid #0b1a2a;
   outline-offset: 3px;
-  box-shadow: 0 0 0 5px #f7f5ef;
+  box-shadow: 0 0 0 5px #d4d7da;
 }
 .home-editorial .home-news-section {
   min-height: max(780px, calc(100svh - var(--site-header-height, 80px)));
-  background-color: var(--home-news-background, #112840);
-  color: var(--home-news-heading, #f7f5ef);
-  background-image: linear-gradient(rgb(247 245 239 / 8%) .5px, transparent .5px), linear-gradient(90deg, rgb(247 245 239 / 8%) .5px, transparent .5px);
+  background-color: var(--home-news-background, #0b1a2a);
+  color: var(--home-news-heading, #f2f4f5);
+  background-image: linear-gradient(rgb(242 244 245 / 8%) .5px, transparent .5px), linear-gradient(90deg, rgb(242 244 245 / 8%) .5px, transparent .5px);
 }
 .home-editorial .home-news-section #news-title { color: inherit; }
 .home-editorial .home-news-more-link { color: inherit; }
@@ -96,15 +96,15 @@
   position: relative;
   min-height: 300px;
   padding: 28px;
-  border: 1px solid #e0ded5;
+  border: 1px solid #b4b9be;
   border-radius: 2px;
-  background: #f7f5ef;
+  background: #d4d7da;
   box-shadow: none;
   transform: none;
   transition: border-radius .45s ease, background-color .3s ease;
 }
 .home-editorial .home-news-slide > a:hover,
-.home-editorial .home-news-slide > a:focus-visible { border-radius: 32px 2px 32px 2px; background: #fff; transform: none; }
+.home-editorial .home-news-slide > a:focus-visible { border-radius: 32px 2px 32px 2px; background: #e4e6e8; transform: none; }
 .home-editorial .home-news-slide h3 { margin-top: 40px; font-size: 21px; font-weight: 500; line-height: 1.8; }
 .home-editorial .home-news-slide time { font-size: 13px; }
 .home-editorial .home-news-slide > a > span:last-child { font-size: 26px; }
@@ -114,7 +114,7 @@
   overflow: hidden;
   border: 1px solid rgb(188 152 101 / 35%);
   border-radius: 2px;
-  background: rgb(247 245 239 / 5%);
+  background: rgb(242 244 245 / 5%);
   color: inherit;
   box-shadow: none;
   font-size: 18px;
@@ -126,23 +126,22 @@
 .home-editorial .home-news-control { width: 48px; height: 48px; border-color: rgb(188 152 101 / 50%); background: transparent; color: inherit; }
 .home-editorial .home-news-indicator { background: rgb(188 152 101 / 35%); }
 .home-editorial .home-news-indicator--current { background: var(--editorial-gold); }
-.home-editorial .visit-flow-section { padding-block: 116px 100px; background-color: #eee5d4; color: #112840; background-image: linear-gradient(var(--editorial-grid-line) .5px, transparent .5px), linear-gradient(90deg, var(--editorial-grid-line) .5px, transparent .5px); }
+.home-editorial .visit-flow-section { padding-block: 116px 100px; background-color: #c5cdd6; color: #0b1a2a; background-image: linear-gradient(var(--editorial-grid-line) .5px, transparent .5px), linear-gradient(90deg, var(--editorial-grid-line) .5px, transparent .5px); }
 .home-editorial .visit-flow-section .home-section-heading h2 { font-size: clamp(48px, 5.8cqw, 80px); }
-.home-editorial .visit-flow-section .home-section-heading__aside { color: #59645f; font-size: 16px; }
+.home-editorial .visit-flow-section .home-section-heading__aside { color: #47514c; font-size: 16px; }
 .home-editorial .visit-flow-steps { grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr); align-items: stretch; margin-top: 64px; }
-.home-editorial .visit-flow-card { display: flex; min-height: 330px; height: 100%; flex-direction: column; gap: 32px; border: 1px solid rgb(17 40 64 / 16%); padding: 32px; background: #f7f5ef; box-shadow: 0 18px 50px -42px rgb(17 40 64 / 38%); }
+.home-editorial .visit-flow-card { display: flex; min-height: 330px; height: 100%; flex-direction: column; gap: 32px; border: 1px solid rgb(11 26 42 / 16%); padding: 32px; background: #e2e5e7; }
 .home-editorial .visit-flow-card::before { display: none; }
 .home-editorial .visit-flow-card__index { flex-direction: row; align-items: baseline; gap: 16px; padding: 0; }
-.home-editorial .visit-flow-card__index span:first-child { color: #987444; font-size: 54px; }
-.home-editorial .visit-flow-card__index span:last-child { color: #987444; font-size: 13px; letter-spacing: .1em; }
-.home-editorial .visit-flow-card__content { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 0 82px 0 0; }
-.home-editorial .visit-flow-card__content h3 { color: #112840; font-size: clamp(23px, 2.2cqw, 32px); font-weight: 500; }
-.home-editorial .visit-flow-card__content p { color: #59645f; font-size: 16px; letter-spacing: .05em; }
-.home-editorial .visit-flow-card__icon { position: absolute; right: 0; bottom: 4px; width: 68px; height: 68px; color: #987444; }
-.home-editorial .visit-flow-connector { align-self: center; color: #987444; }
+.home-editorial .visit-flow-card__index span:first-child { color: #6f5129; font-size: 54px; }
+.home-editorial .visit-flow-card__index span + span { color: #6f5129; font-size: 13px; letter-spacing: .1em; }
+.home-editorial .visit-flow-card__content { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 0; }
+.home-editorial .visit-flow-card__content h3 { color: #0b1a2a; font-size: clamp(23px, 2.2cqw, 32px); font-weight: 500; }
+.home-editorial .visit-flow-card__content p { color: #47514c; font-size: 16px; letter-spacing: .05em; }
+.home-editorial .visit-flow-connector { align-self: center; color: #6f5129; }
 .home-editorial .visit-flow-connector span { width: 30px; }
-.visit-flow-actions { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-top: 56px; border-top: 1px solid rgb(17 40 64 / 22%); padding-top: 40px; }
-.visit-flow-contact { display: inline-flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 56px; padding: 18px 28px; background: #112840; color: #f7f5ef; font-size: 19px; transition: transform .3s ease; cursor: pointer; }
+.visit-flow-actions { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-top: 56px; border-top: 1px solid rgb(11 26 42 / 22%); padding-top: 40px; }
+.visit-flow-contact { display: inline-flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 56px; padding: 18px 28px; background: #0b1a2a; color: #f2f4f5; font-size: 19px; transition: transform .3s ease; cursor: pointer; }
 .visit-flow-contact:hover { transform: scale(.97); }
 .visit-flow-contact:active { transform: scale(.95); }
 .visit-flow-contact > span[aria-hidden] { font-size: 26px; }
@@ -170,9 +169,8 @@
   .home-editorial .visit-flow-steps { display: flex; flex-direction: column; gap: 0; margin-top: 40px; }
   .home-editorial .visit-flow-card { min-height: 0; padding: 24px; gap: 20px; }
   .home-editorial .visit-flow-section { padding-block: 72px; }
-  .home-editorial .visit-flow-card__content { min-height: 52px; padding-right: 64px; }
+  .home-editorial .visit-flow-card__content { min-height: 52px; }
   .home-editorial .visit-flow-card__content h3 { font-size: 23px; }
-  .home-editorial .visit-flow-card__icon { width: 52px; height: 52px; }
   .home-editorial .visit-flow-connector { height: 64px; flex-direction: column; }
   .home-editorial .visit-flow-connector span { width: 1px; height: 32px; }
   .home-editorial .visit-flow-connector svg { margin: -2px 0 0; transform: rotate(90deg); }
@@ -191,11 +189,11 @@
 /* JOIN US: kaya-wood ground with a vertical heading, a faint 9x9 board, and the three points set as columns. */
 .home-editorial .join-section {
   overflow: clip;
-  background-color: #dde7d3;
+  background-color: #bfcbb2;
   background-image: none;
-  color: #112840;
+  color: #0b1a2a;
 }
-.home-editorial .join-section .home-section-kicker { color: #2b6530; }
+.home-editorial .join-section .home-section-kicker { color: #1d4521; }
 .home-editorial .join-section::before {
   position: absolute;
   top: 50%;
@@ -221,11 +219,10 @@
 }
 .join-main { padding-top: 64px; }
 .join-lead { margin: 0; font-size: clamp(30px, 3.2cqw, 46px); font-weight: 500; letter-spacing: .06em; line-height: 1.5; }
-.join-sub { max-width: 34em; margin: 20px 0 0; color: rgb(17 40 64 / 84%); font-size: 18px; letter-spacing: .04em; line-height: 1.9; text-wrap: pretty; }
+.join-sub { max-width: 34em; margin: 20px 0 0; color: rgb(11 26 42 / 84%); font-size: 18px; letter-spacing: .04em; line-height: 1.9; text-wrap: pretty; }
 .join-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3cqw, 48px); margin: 72px 0 0; padding: 0; list-style: none; }
-.join-point { border-top: 1px solid rgb(17 40 64 / 30%); padding-top: 28px; }
-.join-point__mark { display: block; color: #2b6530; font-size: 56px; font-weight: 700; line-height: 1; }
-.join-point__icon { display: block; width: 1em; height: 1em; }
+.join-point { border-top: 1px solid rgb(11 26 42 / 30%); padding-top: 28px; }
+.join-point__mark { display: block; color: #1d4521; font-size: 56px; font-weight: 700; line-height: 1; }
 .join-point__body { margin-top: 24px; }
 .join-point__title { margin: 0; font-size: clamp(20px, 1.8cqw, 24px); font-weight: 700; letter-spacing: .06em; line-height: 1.5; }
 .join-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 64px; }
@@ -237,31 +234,26 @@
   min-height: 248px;
   flex-direction: column;
   gap: 24px;
-  border: 1px solid #d5ddd3;
+  border: 1px solid #b5bfae;
   border-radius: 12px;
   padding: 32px;
-  background: #fafbf7;
-  color: #112840;
+  background: #e2e5e7;
+  color: #0b1a2a;
 }
 .activity-tile--wide { grid-column: span 2; }
-.activity-tile__head { display: flex; align-items: center; gap: 14px; }
-.activity-tile__badge { display: grid; width: 48px; height: 48px; flex: none; place-items: center; border-radius: 50%; background: #e9eee8; color: #2d6846; }
-.activity-tile__icon { width: 24px; height: 24px; }
-.activity-tile__title { margin: 0; color: #59645f; font-size: 15px; font-weight: 400; letter-spacing: .14em; }
+.activity-tile__title { margin: 0; color: #47514c; font-size: 15px; font-weight: 400; letter-spacing: .14em; }
 .activity-tile__value { margin: auto 0 0; font-size: clamp(40px, 4.2cqw, 60px); letter-spacing: .06em; line-height: 1.2; white-space: nowrap; }
-.activity-tile__text { margin: auto 0 0; color: rgb(17 40 64 / 86%); font-size: 18px; line-height: 1.9; text-wrap: pretty; }
+.activity-tile__text { margin: auto 0 0; color: rgb(11 26 42 / 86%); font-size: 18px; line-height: 1.9; text-wrap: pretty; }
 .activity-tile__value + .activity-tile__text { margin-top: -8px; font-size: 15px; }
-.activity-tile--day { border-color: transparent; background: #112840; color: #f7f5ef; }
-.activity-tile--day .activity-tile__badge { background: rgb(247 245 239 / 12%); color: #f7f5ef; }
-.activity-tile--day .activity-tile__title { color: rgb(247 245 239 / 78%); }
-.activity-tile--fee { border-color: transparent; background: #efe4cf; }
-.activity-tile--fee .activity-tile__badge { background: rgb(17 40 64 / 8%); color: #112840; }
-.activity-tile--fee .activity-tile__title { color: #4f5a55; }
+.activity-tile--day { border-color: transparent; background: #0b1a2a; color: #f2f4f5; }
+.activity-tile--day .activity-tile__title { color: rgb(242 244 245 / 78%); }
+.activity-tile--fee { border-color: transparent; background: #1d4521; color: #f2f4f5; }
+.activity-tile--fee :is(.activity-tile__title, .activity-tile__text) { color: rgb(242 244 245 / 82%); }
 
 @container home-sections (max-width: 1100px) {
   .join-points { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 48px; }
   .join-point { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 24px; padding-block: 28px; }
-  .join-points > li:last-child .join-point { border-bottom: 1px solid rgb(17 40 64 / 30%); }
+  .join-points > li:last-child .join-point { border-bottom: 1px solid rgb(11 26 42 / 30%); }
   .join-point__mark { font-size: 48px; }
   .join-point__body { margin-top: 0; }
   .join-actions { margin-top: 48px; }
@@ -313,56 +305,205 @@
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 4px 5px rgb(0 0 0 / 35%)) drop-shadow(0 26px 28px rgb(0 0 0 / 42%));
-  animation: home-hero-place 760ms cubic-bezier(0.2, 0.9, 0.25, 1) 120ms both;
+  animation: home-hero-place var(--hero-intro) both;
 }
 
-/* The ring that spreads across the board when the piece lands. */
-.home-hero-ripple {
-  position: absolute;
-  left: 50%;
-  bottom: -2%;
-  width: 150%;
-  aspect-ratio: 4 / 1;
-  background: radial-gradient(closest-side, transparent 88%, rgb(255 255 255 / 45%) 94%, transparent 100%);
-  opacity: 0;
-  transform: translate(-50%, 0) scale(0.4);
-  animation: home-hero-ripple 900ms ease-out 640ms both;
-  pointer-events: none;
+/* The piece falls from above (large, as if close to the viewer), speeding up, slams onto the board at 60% (660ms), squashes a
+   little and settles. The impact sets off the shockwave, the rings, the ripples across the board and a short shake. */
+.home-hero-emblem {
+  transform-origin: 50% 55%;
+  animation-duration: 1100ms;
+  animation-timing-function: linear;
 }
 
 @keyframes home-hero-place {
-  0% { opacity: 0; transform: translateY(-34px) scale(1.08) rotate(-19deg); }
-  62% { opacity: 1; transform: translateY(0) scale(1) rotate(-15deg); }
-  74% { transform: translateY(-4px) scale(1.005) rotate(-15deg); }
-  100% { opacity: 1; transform: rotate(-15deg); }
+  0% { opacity: 0; transform: rotate(-26deg) scale(2.6); animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.55); }
+  10% { opacity: 1; }
+  60% { transform: rotate(-15deg) scale(1); animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1); }
+  67% { transform: rotate(-15deg) scale(0.96); animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1); }
+  80% { transform: rotate(-15deg) scale(1.025); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  91% { transform: rotate(-15deg) scale(0.995); animation-timing-function: ease-out; }
+  100% { opacity: 1; transform: rotate(-15deg) scale(1); }
 }
+
+/* The shadow of the piece in its landed shape: while the piece is high it is large, soft, faint and set further off; it gathers into
+   the outline, darkest at the impact, then stays as a light contact shadow. Timed to home-hero-place. The blur sits on the outer
+   element so the outline cut by clip-path on ::before is softened, not cut off. */
+.home-hero-shadow {
+  position: absolute;
+  inset: 0;
+  opacity: 0.24;
+  filter: blur(5px);
+  pointer-events: none;
+  transform-origin: 50% 55%;
+  transform: translate(2%, 2.5%) rotate(-15deg);
+  animation: home-hero-shadow 1100ms linear both;
+}
+.home-hero-shadow::before {
+  position: absolute;
+  inset: 0;
+  background: #0b1a2a;
+  clip-path: polygon(50% 6.25%, 75.27% 20.25%, 85.06% 93.75%, 14.94% 93.75%, 24.73% 20.25%);
+  content: "";
+}
+
+@keyframes home-hero-shadow {
+  0% { opacity: 0; filter: blur(30px); transform: translate(9%, 11%) rotate(-15deg) scale(1.35); }
+  14% { opacity: 0.12; filter: blur(24px); animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.55); }
+  60% { opacity: 0.5; filter: blur(2px); transform: translate(2%, 2.5%) rotate(-15deg) scale(1); animation-timing-function: ease-out; }
+  100% { opacity: 0.24; filter: blur(5px); transform: translate(2%, 2.5%) rotate(-15deg) scale(1); }
+}
+
+/* Shockwave from the impact: a thick ring that bursts outward and thins as it goes, behind the piece. */
+.home-hero-shock {
+  position: absolute;
+  z-index: -1;
+  top: 52%;
+  left: 40%;
+  width: 80%;
+  aspect-ratio: 1;
+  border: 14px solid rgb(11 26 42 / 55%);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% -50%;
+  animation: home-hero-shock 700ms cubic-bezier(0.1, 0.7, 0.3, 1) 660ms both;
+}
+
+@keyframes home-hero-shock {
+  0% { opacity: 0.9; border-width: 18px; transform: scale(0.55); }
+  100% { opacity: 0; border-width: 1px; transform: scale(2.8); }
+}
+
+/* The whole hero jolts for a moment at the impact. */
+.home-hero-panel,
+.home-hero-layout { animation: home-hero-shake 320ms linear 660ms both; }
+
+@keyframes home-hero-shake {
+  0%, 100% { transform: none; }
+  15% { transform: translate(0, 7px); }
+  35% { transform: translate(-3px, -4px); }
+  55% { transform: translate(2px, 3px); }
+  75% { transform: translate(-1px, -1px); }
+}
+
+/* From the impact, two rings spread out from the piece like ripples on water, behind the piece. Centred on the piece as it lies
+   (its middle, turned -15deg about the 50% 89% origin, lands at about 40% 52% of the stage). */
+.home-hero-stage { isolation: isolate; }
+
+.home-hero-ripple {
+  position: absolute;
+  z-index: -1;
+  top: 52%;
+  left: 40%;
+  width: 90%;
+  aspect-ratio: 1;
+  border: 2px solid rgb(11 26 42 / 45%);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% -50%;
+  animation: home-hero-ripple 1600ms cubic-bezier(0.2, 0.6, 0.35, 1) 700ms both;
+}
+.home-hero-ripple + .home-hero-ripple { animation-delay: 900ms; }
 
 @keyframes home-hero-ripple {
-  0% { opacity: 0.9; transform: translate(-50%, 0) scale(0.4); }
-  100% { opacity: 0; transform: translate(-50%, 0) scale(1.15); }
+  0% { opacity: 0; transform: scale(0.7); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.7); }
 }
 
-/* 部棋将 in 行書 (衡山毛筆フォント行書, outlined to SVG), read right to left like an old signboard. */
+/* As the piece lands, ripples large and small rise here and there across the board (positions, sizes and delays in HeroSection.jsx). */
+.home-hero-drops {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.home-hero-drop {
+  position: absolute;
+  aspect-ratio: 1;
+  border: 1.5px solid rgb(11 26 42 / 42%);
+  border-radius: 50%;
+  opacity: 0;
+  translate: -50% -50%;
+  animation: home-hero-drop 1100ms cubic-bezier(0.2, 0.6, 0.35, 1) both;
+}
+/* A second, fainter ring inside, as on water. */
+.home-hero-drop::after {
+  position: absolute;
+  inset: 24%;
+  border: 1px solid rgb(11 26 42 / 30%);
+  border-radius: 50%;
+  content: "";
+}
+
+@keyframes home-hero-drop {
+  0% { opacity: 0; transform: scale(0.15); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* The WebGPU piece and lettering (src/hero-piece-webgpu.js): a canvas over the whole hero, above the stage (so above the shadow and
+   shockwave). It replaces the piece and lettering <img>s, which stay in the layout as the animation clocks. */
+.home-hero-piece3d {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: home-hero-shake 320ms linear 660ms both;
+}
+.hero-webgpu :is(.home-hero-emblem, .home-hero-brush) { visibility: hidden; }
+
+/* Everything in the hero starts and settles together, so nothing moves after the intro. */
+:root { --hero-intro: 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+.home-hero-name,
+.home-hero-copy > div { animation: home-hero-fade var(--hero-intro) both; }
+
+@keyframes home-hero-fade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* 東京農工大学 over 将棋部 in 行書 (衡山毛筆フォント行書, outlined to SVG; the first line at half size), read left to right.
+   It stands in for the h1, which stays in the page for screen readers and search. */
 .home-hero-brush {
   display: block;
   width: 100%;
   max-width: 620px;
   height: auto;
   margin-left: -1.5%;
-  animation: home-hero-ink 1100ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  animation: home-hero-ink var(--hero-intro) both;
 }
 
 @keyframes home-hero-ink {
-  0% { opacity: 0; clip-path: inset(0 0 0 100%); }
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); }
   100% { opacity: 1; clip-path: inset(0 0 0 0); }
 }
 
+/* Set from the page head when the opening page (hero-intro-preview.html) frames or hands off to this page. */
+.hero-intro-wait :is(.home-hero-panel, .home-hero-layout, .home-hero-piece3d, .home-hero-brush, .home-hero-emblem, .home-hero-ripple, .home-hero-shock, .home-hero-drop, .home-hero-shadow, .home-hero-name, .home-hero-copy > div) { animation-play-state: paused; }
+.hero-intro-done :is(.home-hero-panel, .home-hero-layout, .home-hero-piece3d, .home-hero-brush, .home-hero-emblem, .home-hero-shadow, .home-hero-name, .home-hero-copy > div) { animation: none; }
+.hero-intro-done .home-hero-emblem { transform: rotate(-15deg); }
+.hero-intro-done :is(.home-hero-ripple, .home-hero-shock, .home-hero-drop) { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
+  .home-hero-panel,
+  .home-hero-layout,
+  .home-hero-piece3d,
   .home-hero-brush,
   .home-hero-emblem,
-  .home-hero-ripple { animation: none; }
+  .home-hero-shadow,
+  .home-hero-name,
+  .home-hero-copy > div { animation: none; }
   .home-hero-emblem { transform: rotate(-15deg); }
+  .home-hero-ripple,
+  .home-hero-shock,
+  .home-hero-drop { display: none; }
 }
 
 @media (min-width: 768px) {

@@ -106,7 +106,7 @@ export default function NoticeList({ notices = [], limit, showPublishedDate = tr
     }
 
     const emptyClassName = isCardLayout
-      ? "rounded-xl border border-dashed border-[#C4C6CE] bg-white/70 px-5 py-8 text-center text-[#626B77]"
+      ? "rounded-xl border border-dashed border-[#C4C6CE] bg-white/70 px-5 py-8 text-center text-[#4E5661]"
       : "editorial-empty";
     return <p {...syncAttributes} className={emptyClassName}>現在、お知らせはありません。</p>;
   }
@@ -123,12 +123,12 @@ export default function NoticeList({ notices = [], limit, showPublishedDate = tr
               <div className="flex items-center justify-between gap-2">
                 <span className="m3-chip">お知らせ</span>
                 {showPublishedDate && (
-                  <time dateTime={notice.publishedAt} className="shrink-0 text-xs text-[#626B77]">
+                  <time dateTime={notice.publishedAt} className="shrink-0 text-xs text-[#4E5661]">
                     {formatCardDate(notice.publishedAt)}
                   </time>
                 )}
               </div>
-              <h3 className="mt-4 flex-1 font-mincho text-base font-bold leading-7 text-[#112840]">
+              <h3 className="mt-4 flex-1 font-mincho text-base font-bold leading-7 text-[#0b1a2a]">
                 {notice.title}
               </h3>
             </a>

@@ -40,46 +40,11 @@ function ResponsiveImage({
 
 // The summary row restates facts from the sections below; keep both in sync.
 const entryFacts = [
-  { label: "活動日", value: "毎週金曜日", icon: "calendar", tone: "ink" },
-  { label: "活動場所", value: "小金井キャンパス サークル棟B棟", icon: "place", tone: "gold" },
-  { label: "部費", value: "なし", icon: "fee", tone: "green" },
-  { label: "兼部", value: "自由", icon: "overlap", tone: "ink" },
+  { label: "活動日", value: "毎週金曜日" },
+  { label: "活動場所", value: "小金井キャンパス サークル棟B棟" },
+  { label: "部費", value: "なし" },
+  { label: "兼部", value: "自由" },
 ];
-
-const entryFactIcons = {
-  calendar: (
-    <>
-      <rect x="3.5" y="5" width="17" height="15.5" rx="1.5" />
-      <path d="M3.5 9.5h17M8 3v4M16 3v4" />
-    </>
-  ),
-  place: (
-    <>
-      <path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21Z" />
-      <circle cx="12" cy="9.8" r="2.4" />
-    </>
-  ),
-  fee: (
-    <>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="m8.5 7.5 3.5 4.5 3.5-4.5M12 12v5M9 12.5h6M9 15h6" />
-    </>
-  ),
-  overlap: (
-    <>
-      <circle cx="9" cy="12" r="5.5" />
-      <circle cx="15" cy="12" r="5.5" />
-    </>
-  ),
-};
-
-function EntryFactIcon({ kind }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {entryFactIcons[kind]}
-    </svg>
-  );
-}
 
 function EntryPage() {
   return (
@@ -91,12 +56,7 @@ function EntryPage() {
           <dl className="editorial-entry-facts" data-stagger-item>
             {entryFacts.map((fact) => (
               <div key={fact.label} className="editorial-entry-fact">
-                <dt>
-                  <span className={`editorial-entry-fact__icon editorial-entry-fact__icon--${fact.tone}`}>
-                    <EntryFactIcon kind={fact.icon} />
-                  </span>
-                  {fact.label}
-                </dt>
+                <dt>{fact.label}</dt>
                 <dd>{fact.value}</dd>
               </div>
             ))}
@@ -108,7 +68,7 @@ function EntryPage() {
                 新入生の皆さん、入学おめでとうございます。当将棋部には、全国大会を目指す人から趣味として将棋を楽しむ人まで、さまざまな部員がいます。初心者から有段者まで大歓迎です。
               </p>
             </section>
-            <section className="editorial-entry-card editorial-entry-card--ink">
+            <section className="editorial-entry-card">
               <h2 className="editorial-entry-card__title">活動内容</h2>
               <p className="editorial-text">
                 毎週金曜日の活動日に部員同士で対局し、棋譜並べ・詰将棋・変則将棋の研究などを行っています。一年を通して大会や部内戦などのイベントもあります。

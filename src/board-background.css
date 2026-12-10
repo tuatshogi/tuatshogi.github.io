@@ -38,3 +38,14 @@
 
 /* The JOIN US board drawing is now part of the site-wide board. */
 .home-editorial .join-section::before { content: none; }
+
+/* The hero alone is white plaster (漆喰): plaster.webp is the source photo cross-faded with offset
+ * copies of itself, so it tiles without seams. The board overlay stays off here. */
+[data-home-page="true"] main > section:first-child {
+  background-color: #fff;
+  background-image: url("./assets/plaster.webp");
+  background-position: center top;
+  background-size: 1360px auto;
+  background-repeat: repeat;
+}
+[data-home-page="true"] main > section:first-child::after { content: none; }
