@@ -17,14 +17,18 @@ const INK = [0.043, 0.102, 0.165]; // #0b1a2a
 // it, on the later ripple's clock. Front speed, hop length (ms), and how long the whole thing lasts.
 const IMPACT = 660;
 const WAVE_SPEED = 1 / 650; // section diagonals per ms
-const HOP = 820;
+const HOP = 540;
 // The hops run on the canvas's own clock animation (home-hero-clock in home-sections.css), for this long after the landing.
-const WAVE_SPAN = 5400 - IMPACT;
+const WAVE_SPAN = 3600 - IMPACT;
 // Each character's chain of bounces: [height, length] against its first leap; it flips over in the first one.
 const BOUNCES = [[1, 1], [0.3, 0.55], [0.1, 0.32], [0.035, 0.19]];
 // A ring spreads on the board from where a character lands, for this long (ms), on the first three landings.
-const LANDING_RIPPLE = 1000;
+const LANDING_RIPPLE = 800;
 const LANDING_SIZES = [1.5, 0.95, 0.6];
+// Per character (in glyph order: 東 将 京 農 棋 工 大 部 学), an extra wait before it leaps (ms) and a stretch of its hang time,
+// so characters of much the same size (将棋部) do not land together.
+const LAUNCH_DELAY = [60, 240, 0, 130, 110, 30, 80, 0, 40];
+const HANG = [1, 1.3, 0.9, 1.1, 1, 1, 0.9, 0.72, 1.1];
 const CHARS = 9;
 // The lettering is drawn this much thicker than its mesh.
 const TEXT_THICK = 1.8;
@@ -407,11 +411,11 @@ export async function mountHeroPiece(section) {
     const out = [(rest.x - ox) / k, (rest.y - oy) / k, TEXT_THICK, time === null ? 0 : 1];
     const span = Math.hypot(section.clientWidth, section.clientHeight);
     glyphs.text.centres.forEach(([cx, cy, size, area], index) => {
-      const hop = HOP * clamp((meanSize / size) ** 1.6, 0.5, 2.2);
+      const hop = HOP * HANG[index] * clamp((meanSize / size) ** 1.6, 0.5, 1.8);
       const x = ox + cx * k;
       const y = oy + cy * k;
       const reach = Math.hypot(x - rest.x, y - rest.y);
-      const t = time === null ? -1 : (time - reach / (span * WAVE_SPEED)) / hop;
+      const t = time === null ? -1 : (time - LAUNCH_DELAY[index] - reach / (span * WAVE_SPEED)) / hop;
       if (time !== null) {
         const high = dist * 0.28 * clamp((meanArea / area) ** 0.8, 0.35, 2.2) * (1 - 0.35 * Math.min(1, reach / span)) / k;
         const [lift, lean] = t > 0 ? bounce(t) : [0, 0];

@@ -456,7 +456,7 @@
   height: 100%;
   pointer-events: none;
   /* home-hero-clock changes nothing; the script reads its time to run the lettering's hops and landing rings. */
-  animation: home-hero-shake 320ms linear 660ms both, home-hero-clock 5400ms linear both;
+  animation: home-hero-shake 320ms linear 660ms both, home-hero-clock 3600ms linear both;
 }
 .hero-webgpu :is(.home-hero-emblem, .home-hero-brush) { visibility: hidden; }
 
