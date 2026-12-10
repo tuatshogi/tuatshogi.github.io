@@ -5,7 +5,7 @@ export default function Footer() {
   const internalItems = navigationItems.filter((item) => !item.external);
 
   return (
-    <footer className="bg-[#0b1a2a] text-white">
+    <footer className="site-footer-sheet bg-[#0b1a2a] text-white">
       <div className="mx-auto max-w-site px-5 py-12 md:px-8 md:py-14 lg:px-12">
         <div className="grid gap-10 border-b border-white/10 pb-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-5">
