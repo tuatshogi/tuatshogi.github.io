@@ -1,34 +1,60 @@
 import "./index.css";
+import "./home-sections.css";
+import "./page-sections.css";
+import "./material.css";
+import "./mobile.css";
+import "./board-background.css";
 import {
   cmsRefreshIntervalMs,
   fetchCmsSnapshot,
   shouldUseCms,
 } from "./data/cms";
-import { isSafeNoticeUrl, noticeHref } from "./data/publication";
+import {
+  isSafeNoticeUrl,
+  noticeCoverImage,
+  noticeExcerpt,
+  noticeHref,
+} from "./data/publication";
 
 const menuToggle = document.querySelector("[data-menu-toggle]");
 const mobileNavigation = document.getElementById("mobile-navigation");
 
 if (menuToggle && mobileNavigation) {
-  const desktopQuery = window.matchMedia("(min-width: 768px)");
+  const desktopQuery = window.matchMedia("(min-width: 1280px)");
   const menuLinks = mobileNavigation.querySelectorAll("[data-menu-link]");
 
   const isMenuOpen = () => menuToggle.getAttribute("aria-expanded") === "true";
+
+  // The island opens and closes as a circle centred on the menu button; its radius reaches the farthest corner plus the shadow.
+  const placeMenuOrigin = () => {
+    const button = menuToggle.getBoundingClientRect();
+    const island = mobileNavigation.getBoundingClientRect();
+    const x = button.left + button.width / 2 - island.left;
+    const y = button.top + button.height / 2 - island.top;
+    const radius = Math.max(
+      Math.hypot(x, y),
+      Math.hypot(island.width - x, y),
+      Math.hypot(x, island.height - y),
+      Math.hypot(island.width - x, island.height - y),
+    ) + 48;
+    mobileNavigation.style.setProperty("--menu-origin-x", `${x}px`);
+    mobileNavigation.style.setProperty("--menu-origin-y", `${y}px`);
+    mobileNavigation.style.setProperty("--menu-radius", `${radius}px`);
+  };
 
   const setMenuOpen = (open, { restoreFocus = false } = {}) => {
     menuToggle.setAttribute("aria-expanded", String(open));
     mobileNavigation.setAttribute("aria-hidden", String(!open));
     mobileNavigation.inert = !open;
-    mobileNavigation.classList.toggle("visible", open);
-    mobileNavigation.classList.toggle("max-h-96", open);
-    mobileNavigation.classList.toggle("invisible", !open);
-    mobileNavigation.classList.toggle("max-h-0", !open);
+    mobileNavigation.classList.toggle("is-open", open);
 
     if (!open && restoreFocus) {
       menuToggle.focus();
     }
   };
 
+  placeMenuOrigin();
+  window.addEventListener("resize", placeMenuOrigin, { passive: true });
   menuToggle.addEventListener("click", () => setMenuOpen(!isMenuOpen()));
 
   for (const link of menuLinks) {
@@ -46,6 +72,160 @@ if (menuToggle && mobileNavigation) {
       setMenuOpen(false);
     }
   });
+}
+
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// Material 3 ripple: one delegated listener, so cards rendered later from the CMS get it too.
+const rippleSelector = ".m3-btn, .m3-icon-btn, .m3-card, .visit-flow-contact, .editorial-button, .home-editorial-link, .editorial-back-link, .editorial-notice-feature__action";
+document.addEventListener("pointerdown", (event) => {
+  if (reducedMotionQuery.matches || event.button !== 0) return;
+  const target = event.target instanceof Element ? event.target.closest(rippleSelector) : null;
+  if (!target || target.matches(":disabled")) return;
+  const rect = target.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height) * 2;
+  const ripple = document.createElement("span");
+  ripple.className = "m3-ripple";
+  ripple.setAttribute("aria-hidden", "true");
+  ripple.style.width = ripple.style.height = `${size}px`;
+  ripple.style.left = `${event.clientX - rect.left - size / 2}px`;
+  ripple.style.top = `${event.clientY - rect.top - size / 2}px`;
+  target.append(ripple);
+  ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+});
+const staggerGroups = document.querySelectorAll("[data-stagger-group]");
+const staggerItems = Array.from(document.querySelectorAll("[data-stagger-item]"));
+
+if (staggerItems.length && "IntersectionObserver" in window && !reducedMotionQuery.matches) {
+  staggerGroups.forEach((group) => {
+    group.querySelectorAll("[data-stagger-item]").forEach((item, index) => {
+      item.style.setProperty("--stagger-delay", `${Math.min(index * 90, 450)}ms`);
+      item.dataset.staggerState = "pending";
+      item.inert = true;
+    });
+  });
+
+  const staggerObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.dataset.staggerState = "visible";
+      entry.target.inert = false;
+      staggerObserver.unobserve(entry.target);
+    });
+  }, { rootMargin: "0px 0px -6% 0px", threshold: 0 });
+  staggerItems.forEach((item) => staggerObserver.observe(item));
+
+  reducedMotionQuery.addEventListener("change", (event) => {
+    if (!event.matches) return;
+    staggerObserver.disconnect();
+    staggerItems.forEach((item) => {
+      item.dataset.staggerState = "visible";
+      item.inert = false;
+    });
+  });
+}
+
+// Site-wide board background (board-background.css): shift each surface's tile by its page offset
+// so the grid continues across section boundaries instead of restarting at every section top.
+const boardSurfaces = Array.from(document.querySelectorAll(
+  ".home-news-section.home-screen-section, .home-editorial > section.home-screen-section, .editorial-page, .editorial-band--sage, [data-home-page=\"true\"] main > section:first-child",
+));
+
+if (boardSurfaces.length > 0) {
+  let boardFrame = 0;
+  const alignBoard = () => {
+    boardFrame = 0;
+    boardSurfaces.forEach((surface) => {
+      const top = surface.getBoundingClientRect().top + window.scrollY;
+      surface.style.setProperty("--board-y", `${-Math.round(top)}px`);
+    });
+  };
+  const scheduleBoardAlign = () => {
+    if (!boardFrame) boardFrame = window.requestAnimationFrame(alignBoard);
+  };
+
+  alignBoard();
+  window.addEventListener("load", scheduleBoardAlign);
+  if (typeof ResizeObserver === "function") {
+    const boardResizeObserver = new ResizeObserver(scheduleBoardAlign);
+    boardResizeObserver.observe(document.body);
+  } else {
+    window.addEventListener("resize", scheduleBoardAlign);
+  }
+}
+
+const homeNewsSection = document.querySelector(".home-news-section");
+
+if (homeNewsSection) {
+  const mixRgb = (start, end, progress) => start
+    .map((channel, index) => Math.round(channel + (end[index] - channel) * progress))
+    .join(", ");
+  let colorFrame = 0;
+  // On phones the section is short enough to sit fully in view mid-blend, where text and
+  // background pass through the same grey, so phones use the finished navy palette.
+  const phoneQuery = window.matchMedia("(max-width: 767px)");
+
+  const updateScrollColor = () => {
+    const rect = homeNewsSection.getBoundingClientRect();
+    const viewportHeight = Math.max(1, window.innerHeight);
+    const finishAt = viewportHeight * 0.22;
+    const progress = reducedMotionQuery.matches
+      ? 0
+      : phoneQuery.matches
+        ? 1
+        : Math.min(1, Math.max(0, (viewportHeight - rect.top) / (viewportHeight - finishAt)));
+
+    homeNewsSection.style.setProperty("--home-news-background", `rgb(${mixRgb([212, 215, 218], [11, 26, 42], progress)})`);
+    homeNewsSection.style.setProperty("--home-news-heading", `rgb(${mixRgb([11, 26, 42], [249, 249, 248], progress)})`);
+    homeNewsSection.style.setProperty("--home-news-action", `rgb(${mixRgb([133, 83, 14], [226, 184, 108], progress)})`);
+    homeNewsSection.style.setProperty("--home-news-indicator", `rgb(${mixRgb([11, 26, 42], [226, 184, 108], progress)})`);
+    homeNewsSection.style.setProperty("--home-news-border", `rgb(${mixRgb([186, 191, 196], [77, 87, 100], progress)})`);
+  };
+
+  const scheduleScrollColorUpdate = () => {
+    if (colorFrame) return;
+    colorFrame = window.requestAnimationFrame(() => {
+      colorFrame = 0;
+      updateScrollColor();
+    });
+  };
+
+  updateScrollColor();
+  window.addEventListener("scroll", scheduleScrollColorUpdate, { passive: true });
+  window.addEventListener("resize", scheduleScrollColorUpdate);
+  reducedMotionQuery.addEventListener("change", scheduleScrollColorUpdate);
+  phoneQuery.addEventListener("change", scheduleScrollColorUpdate);
+
+  const newsSliceOverlay = homeNewsSection.querySelector("[data-news-slice-overlay]");
+
+  if (newsSliceOverlay && !reducedMotionQuery.matches) {
+    homeNewsSection.dataset.sliceTransition = "pending";
+
+    newsSliceOverlay.addEventListener("transitionend", (event) => {
+      if (event.target !== newsSliceOverlay.lastElementChild || event.propertyName !== "transform") return;
+      homeNewsSection.dataset.sliceTransition = "opened";
+    });
+
+    const revealNewsSlices = () => {
+      homeNewsSection.dataset.sliceTransition = reducedMotionQuery.matches ? "opened" : "opening";
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      homeNewsSection.dataset.sliceTransition = "opened";
+    } else {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        revealNewsSlices();
+        observer.disconnect();
+      }, { rootMargin: "0px 0px -15% 0px", threshold: 0 });
+
+      observer.observe(homeNewsSection);
+    }
+
+    reducedMotionQuery.addEventListener("change", (event) => {
+      if (event.matches) homeNewsSection.dataset.sliceTransition = "opened";
+    });
+  }
 }
 
 const rootElement = document.getElementById("root");
@@ -81,7 +261,7 @@ if (rootElement) {
           const url = punctuation ? rawUrl.slice(0, -punctuation.length) : rawUrl;
           paragraph.append(document.createTextNode(line.slice(cursor, start)));
           if (isSafeNoticeUrl(url)) {
-            const link = element("a", "rounded font-medium text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy", url);
+            const link = element("a", "editorial-inline-link", url);
             link.href = url;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
@@ -100,36 +280,203 @@ if (rootElement) {
     }
   };
 
-  const createNoticeList = (notices, { limit, showPublishedDate }) => {
+  const createNoticeList = (notices, { limit, showPublishedDate = true, layout = "list" } = {}) => {
     const visibleNotices = Number.isInteger(limit) ? notices.slice(0, limit) : notices;
+    const isCarouselLayout = layout === "carousel";
+    const isCardLayout = layout === "cards" || isCarouselLayout;
     const syncAttributes = (node) => {
       node.dataset.cmsNoticeList = "";
       node.dataset.limit = Number.isInteger(limit) ? String(limit) : "";
       node.dataset.showPublishedDate = String(showPublishedDate);
+      node.dataset.layout = layout;
+      if (isCarouselLayout) {
+        node.id = "home-news-track";
+        node.tabIndex = 0;
+        node.setAttribute("aria-label", "お知らせ");
+      }
       return node;
     };
     if (visibleNotices.length === 0) {
-      return syncAttributes(element("p", "rounded-xl border border-dashed border-line bg-white/60 px-5 py-8 text-center text-ink/65", "現在、お知らせはありません。"));
+      if (isCarouselLayout) {
+        const list = syncAttributes(element("ul", "home-news-track"));
+        const item = element("li", "home-news-empty-slide");
+        item.append(element("p", "home-news-empty", "現在、お知らせはありません。"));
+        list.append(item);
+        return list;
+      }
+      const emptyClassName = isCardLayout
+        ? "rounded-xl border border-dashed border-[#C4C6CE] bg-white/70 px-5 py-8 text-center text-[#4E5661]"
+        : "editorial-empty";
+      return syncAttributes(element("p", emptyClassName, "現在、お知らせはありません。"));
     }
-    const list = syncAttributes(element("ul", "divide-y divide-line rounded-xl border border-line bg-white"));
-    for (const notice of visibleNotices) {
-      const item = element("li", "px-5 py-5 md:flex md:items-center md:gap-6 md:px-6");
+    if (isCardLayout) {
+      const list = syncAttributes(element("ul", isCarouselLayout ? "home-news-track" : "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"));
+      const formatCardDate = (value) => new Intl.DateTimeFormat("ja-JP", {
+        year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Tokyo",
+      }).format(new Date(value)).replaceAll("/", ".");
+      for (const notice of visibleNotices) {
+        const item = element("li", isCarouselLayout ? "home-news-slide" : "min-w-0");
+        const card = element("a", "m3-card group");
+        card.href = noticeHref(notice.id);
+        const meta = element("div", "flex items-center justify-between gap-2");
+        meta.append(element("span", "m3-chip", "お知らせ"));
+        if (showPublishedDate) {
+          const time = element("time", "shrink-0 text-xs text-[#4E5661]", formatCardDate(notice.publishedAt));
+          time.dateTime = notice.publishedAt;
+          meta.append(time);
+        }
+        const title = element("h3", "mt-4 flex-1 font-mincho text-base font-bold leading-7 text-[#0b1a2a]", notice.title);
+        card.append(meta, title);
+        item.append(card);
+        list.append(item);
+      }
+      return list;
+    }
+    // Mirrors the "list" layout of src/components/news/NoticeList.jsx.
+    const index = syncAttributes(element("div", "editorial-notice-index"));
+    const label = (text) => {
+      const node = element("p", "editorial-notice-index__label", text);
+      node.setAttribute("aria-hidden", "true");
+      return node;
+    };
+    const meta = (notice) => {
+      const node = element("p", "editorial-notice-meta");
       if (showPublishedDate) {
-        const time = element("time", "shrink-0 text-sm text-ink/60", new Intl.DateTimeFormat("ja-JP", {
+        const time = element("time", "editorial-notice-meta__date", new Intl.DateTimeFormat("ja-JP", {
           year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tokyo",
         }).format(new Date(notice.publishedAt)));
         time.dateTime = notice.publishedAt;
-        item.append(time);
+        node.append(time);
       }
-      const href = noticeHref(notice.id);
-      const title = element("a", "mt-2 block flex-1 font-bold text-sumi underline decoration-transparent underline-offset-4 hover:decoration-sumi/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy md:mt-0", notice.title);
-      title.href = href;
-      const detail = element("a", "mt-3 inline-flex min-h-11 items-center rounded-md border border-navy/30 px-4 py-2 text-sm font-bold text-navy hover:bg-navy/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy md:mt-0", "詳細を見る");
-      detail.href = href;
-      item.append(title, detail);
-      list.append(item);
+      node.append(element("span", "editorial-notice-meta__badge", "お知らせ"));
+      return node;
+    };
+    const link = (notice, className, text) => {
+      const node = element("a", className, text);
+      node.href = noticeHref(notice.id);
+      return node;
+    };
+    const heading = (notice, className) => {
+      const node = element("h2", className);
+      node.append(link(notice, "editorial-notice-link", notice.title));
+      return node;
+    };
+    const [latest, ...past] = visibleNotices;
+    const image = noticeCoverImage(latest);
+    const excerpt = noticeExcerpt(latest.body);
+    const feature = element("li", `editorial-notice-feature${image ? "" : " editorial-notice-feature--text"}`);
+    if (image) {
+      const media = element("div", "editorial-notice-feature__media");
+      const picture = element("picture");
+      for (const [format, path] of Object.entries(image.responsive ?? {})) {
+        if (!path) continue;
+        const source = element("source");
+        source.type = `image/${format}`;
+        source.srcset = path;
+        picture.append(source);
+      }
+      const img = element("img");
+      // Set loading before src so the browser treats the image as lazy, as the prerendered markup does.
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.src = image.path;
+      img.alt = image.alt;
+      img.width = image.width;
+      img.height = image.height;
+      picture.append(img);
+      media.append(picture);
+      feature.append(media);
     }
-    return list;
+    const body = element("div", "editorial-notice-feature__body");
+    body.append(meta(latest), heading(latest, "editorial-notice-feature__title"));
+    if (excerpt) body.append(element("p", "editorial-notice-feature__excerpt", excerpt));
+    const action = link(latest, "editorial-notice-feature__action", "詳細を見る");
+    body.append(action);
+    feature.append(body);
+    const featureList = element("ul", "editorial-notice-feature-list");
+    featureList.append(feature);
+    index.append(label("LATEST"), featureList);
+    if (past.length > 0) {
+      const rows = element("ul", "editorial-notice-rows");
+      for (const notice of past) {
+        const row = element("li", "editorial-notice-row");
+        row.append(meta(notice), heading(notice, "editorial-notice-row__title"));
+        rows.append(row);
+      }
+      index.append(label("PAST NEWS"), rows);
+    }
+    return index;
+  };
+
+  const updateNewsCarousels = () => {
+    for (const carousel of document.querySelectorAll("[data-news-carousel]")) {
+      const track = carousel.querySelector("[data-cms-notice-list]");
+      const indicators = carousel.querySelector("[data-news-page-indicators]");
+      const previous = carousel.querySelector('[data-news-direction="-1"]');
+      const next = carousel.querySelector('[data-news-direction="1"]');
+      if (!track || !indicators || !previous || !next) continue;
+
+      if (carousel.dataset.newsCarouselBound !== "true") {
+        carousel.dataset.newsCarouselBound = "true";
+        carousel.addEventListener("click", (event) => {
+          if (!(event.target instanceof Element)) return;
+          const control = event.target.closest("[data-news-direction], [data-news-page]");
+          if (!control || !carousel.contains(control)) return;
+          const currentTrack = carousel.querySelector("[data-cms-notice-list]");
+          if (!currentTrack) return;
+          const scrollBehavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth";
+
+          if (control.dataset.newsPage !== undefined) {
+            const pageCount = Math.max(1, Math.ceil(currentTrack.scrollWidth / Math.max(1, currentTrack.clientWidth)));
+            const lastPage = pageCount - 1;
+            const targetPage = Number(control.dataset.newsPage);
+            const maxScroll = Math.max(0, currentTrack.scrollWidth - currentTrack.clientWidth);
+            currentTrack.scrollTo({
+              left: lastPage > 0 ? maxScroll * (targetPage / lastPage) : 0,
+              behavior: scrollBehavior,
+            });
+            return;
+          }
+
+          currentTrack.scrollBy({
+            left: Number(control.dataset.newsDirection) * currentTrack.clientWidth,
+            behavior: scrollBehavior,
+          });
+        });
+      }
+
+      if (track.dataset.newsCarouselBound !== "true") {
+        track.dataset.newsCarouselBound = "true";
+        track.addEventListener("scroll", () => requestAnimationFrame(updateNewsCarousels), { passive: true });
+      }
+
+      const pageCount = Math.max(1, Math.ceil(track.scrollWidth / Math.max(1, track.clientWidth)));
+      if (indicators.children.length !== pageCount || indicators.firstElementChild?.tagName !== "BUTTON") {
+        indicators.replaceChildren();
+        for (let index = 0; index < pageCount; index += 1) {
+          const indicator = element("button", "home-news-indicator");
+          indicator.type = "button";
+          indicator.dataset.newsPage = String(index);
+          indicator.setAttribute("aria-label", `お知らせ ${index + 1}ページ目へ`);
+          indicators.append(indicator);
+        }
+      }
+
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      const activePage = pageCount > 1 && maxScroll > 0
+        ? Math.round((track.scrollLeft / maxScroll) * (pageCount - 1))
+        : 0;
+      [...indicators.children].forEach((indicator, index) => {
+        if (index === activePage) indicator.setAttribute("aria-current", "true");
+        else indicator.removeAttribute("aria-current");
+        indicator.classList.toggle("home-news-indicator--current", index === activePage);
+      });
+
+      previous.disabled = maxScroll <= 1 || track.scrollLeft <= 1;
+      next.disabled = maxScroll <= 1 || track.scrollLeft >= maxScroll - 1;
+    }
   };
 
   const renderNoticeLists = (notices) => {
@@ -139,54 +486,57 @@ if (rootElement) {
       list.replaceWith(createNoticeList(notices, {
         limit: list.dataset.limit === "" || !Number.isInteger(parsedLimit) ? undefined : parsedLimit,
         showPublishedDate: list.dataset.showPublishedDate !== "false",
+        layout: list.dataset.layout ?? "list",
       }));
     }
+    updateNewsCarousels();
   };
 
   const renderNewsPage = (notices, detailNotice) => {
     const content = document.querySelector("[data-cms-news-content]");
     const title = document.querySelector("[data-cms-news-title]");
     if (!content || !title || !requestedNoticeId) return;
-    const lead = document.querySelector("[data-cms-news-lead]");
     const notice = detailNotice ?? notices.find((item) => item.id === requestedNoticeId);
     content.replaceChildren();
     if (!notice) {
       title.textContent = "お知らせ一覧";
-      if (lead) lead.hidden = false;
+      title.classList.remove("editorial-page-title--article");
       content.append(createNoticeList(notices, { showPublishedDate: true }));
       document.title = initialTitle;
       return;
     }
     title.textContent = notice.title;
-    if (lead) lead.hidden = true;
-    const article = element("article");
-    const time = element("time", "text-sm text-ink/60", new Intl.DateTimeFormat("ja-JP", {
+    title.classList.add("editorial-page-title--article");
+    const article = element("article", "editorial-article");
+    const time = element("time", "editorial-article__date", new Intl.DateTimeFormat("ja-JP", {
       year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Tokyo",
     }).format(new Date(notice.publishedAt)));
     time.dateTime = notice.publishedAt;
-    const body = element("div", "mt-8 space-y-6 leading-8 text-ink/80");
+    const body = element("div", "editorial-article__body");
     appendSafeBody(body, notice.body);
     article.append(time, body);
     if (notice.linkUrl) {
-      const paragraph = element("p", "mt-10");
-      const link = element("a", "inline-flex min-h-11 items-center rounded-md border border-navy/30 px-5 py-3 font-bold text-navy hover:bg-navy/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy", "関連リンク");
+      const paragraph = element("p", "editorial-article__related");
+      const link = element("a", "editorial-button", "関連リンク");
       link.href = notice.linkUrl;
       paragraph.append(link);
       article.append(paragraph);
     }
     if (notice.attachments.length > 0) {
-      const section = element("section", "mt-12");
+      const section = element("section", "editorial-attachments");
       section.setAttribute("aria-labelledby", "notice-attachments-title");
-      const heading = element("h2", "font-mincho text-2xl font-bold text-sumi", "添付画像");
+      const heading = element("h2", "editorial-attachments__title", "添付画像");
       heading.id = "notice-attachments-title";
-      const images = element("div", "mt-6 space-y-6");
+      const images = element("div", "editorial-attachments__list");
       for (const attachment of notice.attachments) {
         if (attachment.expired) {
-          images.append(element("p", "rounded-xl border border-dashed border-line bg-white/60 px-5 py-8 text-center text-ink/65", "期限切れのため画像を表示できません。"));
+          const status = element("div", "editorial-empty editorial-empty--compact", "期限切れのため画像を表示できません。");
+          status.setAttribute("role", "status");
+          images.append(status);
           continue;
         }
-        const figure = element("figure", "overflow-hidden rounded-xl border border-line bg-white p-2 shadow-[0_12px_35px_rgba(15,51,80,0.10)] md:p-3");
-        const image = element("img", "h-auto w-full rounded-lg");
+        const figure = element("figure", "editorial-figure");
+        const image = element("img");
         image.src = attachment.path;
         image.alt = attachment.alt;
         image.width = attachment.width;
@@ -212,9 +562,10 @@ if (rootElement) {
       section.append(heading, images);
       article.append(section);
     }
-    const backParagraph = element("p");
-    const back = element("a", "font-bold text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy", "お知らせ一覧へ戻る");
+    const backParagraph = element("p", "editorial-article__back");
+    const back = element("a", "editorial-back-link");
     back.href = "/news.html";
+    back.append(document.createTextNode("お知らせ一覧へ戻る"));
     backParagraph.append(back);
     content.append(article, backParagraph);
     document.title = `${notice.title}｜お知らせ｜東京農工大学将棋部`;
@@ -225,31 +576,33 @@ if (rootElement) {
     if (!container) return;
     container.replaceChildren();
     if (records.length === 0) {
-      container.append(element("p", "rounded-xl border border-dashed border-line bg-white/60 px-5 py-8 text-center text-ink/65", "現在、公開中の大会記録はありません。"));
+      container.append(element("p", "editorial-empty", "現在、公開中の大会記録はありません。"));
       return;
     }
     for (const record of records) {
-      const section = element("section");
-      const headingRow = element("div", "flex flex-wrap items-end justify-between gap-3");
-      const heading = element("h2", "font-mincho text-2xl font-bold text-sumi md:text-3xl", record.year);
-      const source = element("a", "text-sm font-medium text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy", "公式結果を見る");
+      const section = element("section", "editorial-record-year");
+      const headingRow = element("div", "editorial-record-year__heading");
+      const heading = element("h2", "editorial-record-year__title", record.year);
+      const source = element("a", "home-editorial-link", "公式結果を見る");
       source.href = record.sourceUrl;
       source.target = "_blank";
       source.rel = "noopener noreferrer";
       source.append(element("span", "sr-only", "（新しいタブで開く）"));
       headingRow.append(heading, source);
-      const list = element("ul", "mt-5 space-y-4");
+      const list = element("ul", "editorial-record-list");
       for (const recordItem of record.items) {
-        const item = element("li", "rounded-xl border border-line bg-white p-5 md:flex md:items-center md:gap-6 md:p-6");
-        item.append(element("time", "text-sm text-ink/70", recordItem.date));
-        const detail = element("div", "mt-2 flex-1 md:mt-0");
-        detail.append(
-          element("p", "font-bold text-sumi", recordItem.event),
-          element("p", "mt-1 text-sm text-ink/70", recordItem.detail),
+        const item = element("li", `editorial-record-item${recordItem.highlight ? " editorial-record-item--highlight" : ""}`);
+        const summary = element("div", "editorial-record-item__summary");
+        summary.append(
+          element("p", "editorial-record-item__event", recordItem.event),
+          element("p", "editorial-record-item__detail", recordItem.detail),
         );
+        const date = element("time", "editorial-record-item__date", recordItem.date);
+        date.dateTime = recordItem.date.replaceAll(".", "-");
         item.append(
-          detail,
-          element("span", `mt-3 inline-block rounded-full px-3 py-1 text-sm font-bold md:mt-0 ${recordItem.highlight ? "bg-gold text-navy" : "bg-navy/10 text-navy"}`, recordItem.result),
+          date,
+          summary,
+          element("span", "editorial-record-item__result", recordItem.result),
         );
         list.append(item);
       }
@@ -260,6 +613,9 @@ if (rootElement) {
 
   const cmsPage = rootElement.dataset.page;
   const usesCmsData = ["home", "record", "news", "notice"].includes(cmsPage);
+
+  updateNewsCarousels();
+  window.addEventListener("resize", updateNewsCarousels, { passive: true });
 
   if (shouldUseCms() && usesCmsData) {
     let syncInFlight;
@@ -308,4 +664,20 @@ if (rootElement) {
       if (document.visibilityState === "visible") scheduleSync();
     });
   }
+}
+
+// Draw the hero piece as a solid 3D piece where WebGPU is available; the module loads only then.
+const heroStage = document.querySelector(".home-hero-stage");
+if (heroStage && "gpu" in navigator) {
+  import("./hero-piece-webgpu.js")
+    .then(({ mountHeroPiece }) => mountHeroPiece(heroStage.closest("section")))
+    .catch(() => {});
+}
+
+// Sections below the hero move at different speeds by colour as the page scrolls; loaded only where motion is welcome.
+const depthRoots = Array.from(document.querySelectorAll("[data-home-page=\"true\"] main > section:first-child, .home-editorial, .home-news-section"));
+if (depthRoots.length && !reducedMotionQuery.matches) {
+  import("./home-depth.js")
+    .then(({ mountDepth }) => mountDepth(depthRoots))
+    .catch(() => {});
 }

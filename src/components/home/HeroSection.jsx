@@ -1,78 +1,81 @@
 import { siteConfig } from "../../data/siteConfig";
-import { heroImage } from "../../data/imageAssets";
+// The hero piece carries 農工 in the same 行書 as the lettering beside it; the header and footer keep the standard emblem.
+import clubEmblem from "../../assets/hero-emblem-brush.svg";
+import shogibuBrush from "../../assets/hero-shogibu-brush.svg";
 
-function BoardVisual() {
-  return (
-    <div
-      className="relative mx-auto aspect-square w-full max-w-[690px] lg:w-[150%] lg:justify-self-center"
-      aria-hidden="true"
-
-    >
-      <picture>
-        <source
-          type="image/avif"
-          srcSet={heroImage.avifSrcSet}
-          sizes={heroImage.sizes}
-        />
-        <img
-          src={heroImage.fallback}
-          srcSet={heroImage.webpSrcSet}
-          sizes={heroImage.sizes}
-          alt=""
-          width={heroImage.width}
-          height={heroImage.height}
-          loading="eager"
-          decoding="async"
-          fetchPriority="high"
-          className="h-auto w-full"
-        />
-      </picture>
-    </div>
-  );
-}
+// Ripples elsewhere on the board, set off as the piece lands: position (% of the hero), ring size (px), delay (ms), and for the
+// large ones a longer spread (ms).
+const heroDrops = [
+  { x: 22, y: 30, size: 380, delay: 740, duration: 1700 },
+  { x: 78, y: 82, size: 460, delay: 880, duration: 1900 },
+  { x: 14, y: 92, size: 300, delay: 1000, duration: 1600 },
+  { x: 9, y: 22, size: 90, delay: 700 },
+  { x: 31, y: 84, size: 120, delay: 820 },
+  { x: 52, y: 14, size: 70, delay: 760 },
+  { x: 64, y: 90, size: 100, delay: 900 },
+  { x: 6, y: 68, size: 64, delay: 980 },
+  { x: 92, y: 12, size: 80, delay: 860 },
+  { x: 44, y: 58, size: 56, delay: 1040 },
+];
 
 export default function HeroSection() {
   return (
-    <section className="relative isolate overflow-hidden" aria-labelledby="hero-title">
-      <div className="absolute inset-0 -z-10 bg-grid opacity-50" aria-hidden="true" />
-      <div className="mx-auto grid min-h-[calc(100svh-72px)] max-w-site items-center gap-12 px-5 py-16 md:min-h-[620px] md:px-8 md:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:px-12 lg:py-24">
-        <div className="max-w-2xl">
-          <p className="mb-5 flex items-center gap-3 text-sm font-medium tracking-[0.16em] text-navy md:text-base">
-
-          </p>
+    <section
+      className="home-screen-section relative isolate flex min-h-[calc(100svh-72px)] flex-col overflow-hidden border-b border-[#babfc4]/60 bg-[#d4d7da] md:min-h-[calc(100svh-80px)]"
+      aria-labelledby="hero-title"
+    >
+      <div className="home-hero-drops" aria-hidden="true">
+        {heroDrops.map((drop) => (
+          <span
+            key={`${drop.x}-${drop.y}`}
+            className="home-hero-drop"
+            style={{
+              left: `${drop.x}%`,
+              top: `${drop.y}%`,
+              width: `${drop.size}px`,
+              animationDelay: `${drop.delay}ms`,
+              ...(drop.duration ? { animationDuration: `${drop.duration}ms` } : {}),
+            }}
+          />
+        ))}
+      </div>
+      <div className="home-hero-panel" aria-hidden="true">
+        <div className="home-hero-stage">
+          <span className="home-hero-ripple" />
+          <span className="home-hero-ripple" />
+          <span className="home-hero-shock" />
+          <span className="home-hero-shadow" />
+          {/* <picture> keeps React from preloading the image; it is display: contents so the layout is unchanged. */}
+          <picture className="contents">
+            <img
+              src={clubEmblem}
+              alt=""
+              width="512"
+              height="512"
+              className="home-hero-emblem select-none"
+            />
+          </picture>
+        </div>
+      </div>
+      <div className="home-hero-layout relative z-10 mx-auto flex w-full max-w-[1200px] flex-1 items-start px-4 py-10 md:items-center md:px-6 md:py-16 lg:px-8">
+        <div className="home-hero-copy w-full">
+          <picture className="contents">
+            <img
+              src={shogibuBrush}
+              alt=""
+              aria-hidden="true"
+              width="2900"
+              height="1444"
+              className="home-hero-brush select-none"
+            />
+          </picture>
           <h1
             id="hero-title"
-            className="font-mincho text-[clamp(2rem,7vw,4.5rem)] font-bold leading-[1.28] tracking-[0.035em] text-sumi"
+            className="sr-only"
           >
-            <span className="block whitespace-nowrap">詰みは見える。</span>
-            <span className="block whitespace-nowrap">将来は見えない。</span>
+            {siteConfig.clubName}
           </h1>
-          <p className="mt-7 max-w-xl text-base leading-8 text-ink/75 md:text-lg">
-            <br className="hidden sm:block" />
-          </p>
-
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a
-              href={siteConfig.cta.visitDmHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center rounded-md bg-navy px-7 py-3.5 font-bold text-white shadow-lg shadow-navy/15 transition duration-200 hover:-translate-y-0.5 hover:bg-sumi hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-4 motion-reduce:transform-none motion-reduce:transition-none"
-            >
-              Twitter(現X)で見学を相談する
-              <span className="sr-only">（新しいタブで開く）</span>
-            </a>
-            <a
-              href={siteConfig.cta.scheduleHref}
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-navy/40 px-7 py-3.5 font-bold text-navy transition duration-200 hover:bg-navy/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-4 motion-reduce:transition-none"
-            >
-              活動紹介を見る
-            </a>
-          </div>
-          <p className="mt-4 text-sm leading-6 text-ink/65">
-          </p>
         </div>
-
-        <BoardVisual />
       </div>
     </section>
   );

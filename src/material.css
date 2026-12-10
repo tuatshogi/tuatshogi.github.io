@@ -1,0 +1,405 @@
+/*
+ * Material 3 style controls (plan A, 2026-12-07): M3 shapes, state layers and ripple,
+ * in the club's navy and paper colours and Shippori Mincho.
+ * Loaded last so it restyles the existing control classes without changing their markup.
+ */
+:root {
+  --m3-primary: #0b1a2a;
+  --m3-on-primary: #f2f4f5;
+  --m3-secondary-container: #c9d2c6;
+  --m3-on-secondary-container: #0b1a2a;
+  --m3-surface-low: #e2e5e7;
+  --m3-outline: #7d8590;
+  --m3-outline-variant: #b4b9be;
+  --m3-on-surface: #0b1a2a;
+  --m3-on-surface-variant: #47514c;
+  --m3-green: #1e4630;
+  --m3-shape-card: 12px;
+  --m3-shape-chip: 8px;
+  --m3-elevation-1: 0 1px 2px rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%);
+  --m3-elevation-2: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
+}
+
+/* Common button anatomy: pill shape, state layer, room for the ripple. */
+.m3-btn,
+.m3-icon-btn,
+.visit-flow-contact,
+.editorial-button,
+.home-editorial-link,
+.editorial-back-link,
+.editorial-notice-feature__action {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 9999px;
+  padding: 0 24px;
+  font-family: "Shippori Mincho", "Noto Serif JP", serif;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: none;
+  transition: box-shadow .2s ease, background-color .2s ease;
+}
+
+.m3-btn::before,
+.m3-icon-btn::before,
+.visit-flow-contact::before,
+.editorial-button::before,
+.home-editorial-link::before,
+.editorial-back-link::before,
+.editorial-notice-feature__action::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  content: "";
+  pointer-events: none;
+  transition: opacity .15s linear;
+}
+
+:is(.m3-btn, .m3-icon-btn, .visit-flow-contact, .editorial-button, .home-editorial-link, .editorial-back-link, .editorial-notice-feature__action):hover::before { opacity: .08; }
+:is(.m3-btn, .m3-icon-btn, .visit-flow-contact, .editorial-button, .home-editorial-link, .editorial-back-link, .editorial-notice-feature__action):is(:focus-visible, :active)::before { opacity: .1; }
+
+:is(a, button):is(.m3-btn, .m3-icon-btn, .visit-flow-contact, .editorial-button, .home-editorial-link, .editorial-back-link, .editorial-notice-feature__action):focus-visible {
+  outline: 3px solid var(--m3-primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* The arrows stay put: M3 shows state with the layer, not with movement. */
+:is(.m3-btn, .visit-flow-contact, .editorial-button, .home-editorial-link, .editorial-back-link, .editorial-notice-feature__action) > span[aria-hidden]:where(:not(.m3-ripple)) {
+  font-size: 18px;
+  line-height: 1;
+  transform: none !important;
+  transition: none;
+}
+
+.m3-ripple {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .16;
+  transform: scale(0);
+  animation: m3-ripple .5s cubic-bezier(.2, 0, 0, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes m3-ripple {
+  from { opacity: .16; transform: scale(0); }
+  to { opacity: 0; transform: scale(1); }
+}
+
+/* Filled */
+.m3-btn--filled,
+.visit-flow-contact,
+.editorial-button {
+  background-color: var(--m3-primary);
+  color: var(--m3-on-primary);
+}
+
+.m3-btn--filled:hover,
+.visit-flow-contact:hover,
+.editorial-button:hover { box-shadow: var(--m3-elevation-1); }
+
+/* Large filled call to action (M3 medium button size). */
+.visit-flow-contact {
+  min-height: 56px;
+  gap: 16px;
+  padding: 0 28px 0 32px;
+  font-size: 17px;
+}
+
+.visit-flow-contact > span[aria-hidden] { font-size: 20px; }
+
+/* Tonal */
+.m3-btn--tonal {
+  background-color: var(--m3-secondary-container);
+  color: var(--m3-on-secondary-container);
+}
+
+.m3-btn--tonal:hover { box-shadow: var(--m3-elevation-1); }
+
+/* Outlined */
+.m3-btn--outlined {
+  border: 1px solid var(--m3-outline);
+  background-color: transparent;
+  color: var(--m3-primary);
+}
+
+/* Outlined link that keeps the section text colour, so it also works on dark sections. */
+.home-editorial-link {
+  border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+  background-color: transparent;
+  color: inherit;
+}
+
+/* Remove the older hover effects (fade and shrink); the state layer replaces them. */
+:is(.visit-flow-contact, .editorial-button, .home-editorial-link, .editorial-back-link, .editorial-notice-feature__action):is(:hover, :active) {
+  opacity: 1;
+  transform: none;
+}
+
+/* Text */
+.m3-btn--text,
+.editorial-back-link,
+.editorial-notice-feature__action {
+  background-color: transparent;
+  padding: 0 14px;
+  color: var(--m3-primary);
+}
+
+.editorial-back-link { margin-left: -14px; }
+.editorial-notice-feature__action { align-self: flex-start; margin-left: -14px; }
+
+/* Green filled (header call to action). */
+.m3-btn--green {
+  background-color: var(--m3-green);
+  color: #fff;
+}
+
+.m3-btn--green:hover { box-shadow: var(--m3-elevation-1); }
+
+/* Buttons on the navy header and footer. */
+.m3-on-dark {
+  color: #fff;
+}
+
+:is(a, button):is(.m3-on-dark, .m3-btn--green):focus-visible { outline-color: #fff; }
+
+.m3-btn--tonal-dark {
+  max-width: 100%;
+  gap: 6px;
+  padding: 10px 18px;
+  font-size: 14px;
+  border-radius: 22px;
+  background-color: rgb(255 255 255 / 12%);
+  color: #fff;
+  white-space: normal;
+}
+
+/* Icon buttons */
+.m3-icon-btn {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  flex: none;
+  padding: 0;
+}
+
+.m3-icon-btn svg { width: 20px; height: 20px; }
+
+.m3-icon-btn--outlined {
+  border: 1px solid var(--m3-outline);
+  background-color: transparent;
+  color: var(--m3-on-surface-variant);
+}
+
+.m3-icon-btn--filled {
+  background-color: var(--m3-primary);
+  color: var(--m3-on-primary);
+}
+
+.m3-icon-btn:disabled {
+  cursor: default;
+  box-shadow: none;
+}
+
+.m3-icon-btn--outlined:disabled {
+  border-color: rgb(11 26 42 / 12%);
+  color: rgb(11 26 42 / 38%);
+}
+
+.m3-icon-btn--filled:disabled {
+  background-color: rgb(11 26 42 / 12%);
+  color: rgb(11 26 42 / 38%);
+}
+
+.m3-icon-btn:disabled::before { display: none; }
+
+/* Navigation links in the header and footer: pill state layer, current page as a tonal pill. */
+.m3-nav-link {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0 14px;
+  transition: background-color .15s linear, color .15s linear;
+}
+
+.m3-nav-link:hover { background-color: rgb(255 255 255 / 8%); }
+.m3-nav-link[aria-current="page"] { background-color: rgb(255 255 255 / 16%); color: #fff; }
+.m3-nav-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.m3-nav-link--block { display: flex; width: 100%; min-height: 44px; }
+
+/* Header controls: display is set here because this file loads after the Tailwind utilities. */
+@media (min-width: 1280px) { .m3-menu-toggle { display: none; } }
+
+/* Menu button: the three bars fold into a cross while the menu is open. */
+.m3-menu-toggle__bar {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .3s cubic-bezier(.2, 0, 0, 1), opacity .2s linear;
+}
+.m3-menu-toggle[aria-expanded="true"] .m3-menu-toggle__bar:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+.m3-menu-toggle[aria-expanded="true"] .m3-menu-toggle__bar:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.m3-menu-toggle[aria-expanded="true"] .m3-menu-toggle__bar:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+
+/* Mobile menu: a floating island under the header that grows as a circle out of the menu button (origin and radius set by client.js). */
+.m3-menu-island {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 12px;
+  width: min(320px, calc(100vw - 24px));
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 28px;
+  background: #0b1a2a;
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 45%);
+  clip-path: circle(0px at var(--menu-origin-x, 100%) var(--menu-origin-y, 0px));
+  visibility: hidden;
+  transition: clip-path .35s cubic-bezier(.3, 0, .8, .15), visibility 0s linear .35s;
+}
+.m3-menu-island.is-open {
+  clip-path: circle(var(--menu-radius, 150%) at var(--menu-origin-x, 100%) var(--menu-origin-y, 0px));
+  visibility: visible;
+  transition: clip-path .5s cubic-bezier(.2, 0, 0, 1), visibility 0s;
+}
+
+/* Cards: M3 medium shape. */
+.m3-card,
+.editorial-entry-fact,
+.editorial-entry-card,
+.editorial-entry-flow,
+.editorial-figure,
+.editorial-empty,
+.editorial-record-item,
+.editorial-notice-feature,
+.editorial-notice-rows,
+.editorial-article,
+.home-editorial .visit-flow-card,
+.home-news-empty,
+.home-editorial .home-news-empty {
+  border-radius: var(--m3-shape-card);
+}
+
+.editorial-figure img { border-radius: 8px; }
+.editorial-notice-feature { overflow: hidden; border-left-width: 1px; border-left-color: var(--m3-outline-variant); }
+.editorial-notice-rows { overflow: hidden; }
+
+/* Outlined card with a state layer (the top page news cards). */
+.m3-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  height: 100%;
+  min-height: clamp(172px, 42svh, 360px);
+  flex-direction: column;
+  border: 1px solid var(--m3-outline-variant);
+  background-color: var(--m3-surface-low);
+  padding: 20px;
+  color: var(--m3-on-surface);
+  transition: box-shadow .2s ease;
+}
+
+.m3-card::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--m3-on-surface);
+  opacity: 0;
+  content: "";
+  transition: opacity .15s linear;
+}
+
+.m3-card:hover::before { opacity: .08; }
+.m3-card:is(:focus-visible, :active)::before { opacity: .1; }
+.m3-card:hover { box-shadow: var(--m3-elevation-1); }
+a.m3-card:focus-visible { outline: 3px solid var(--m3-primary); outline-offset: 2px; box-shadow: none; }
+
+/* Chips (badges and results): M3 small shape. */
+.m3-chip,
+.editorial-notice-meta__badge,
+.editorial-record-item__result {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  border: 1px solid var(--m3-outline);
+  border-radius: var(--m3-shape-chip);
+  padding: 0 8px;
+  background-color: transparent;
+  color: var(--m3-on-surface-variant);
+  font-size: 12px;
+  letter-spacing: .04em;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.editorial-record-item__result { font-size: 13px; color: var(--m3-on-surface); }
+.editorial-record-item--highlight .editorial-record-item__result {
+  border-color: var(--m3-primary);
+  background-color: var(--m3-primary);
+  color: var(--m3-on-primary);
+}
+
+.editorial-entry-flow__step { border-radius: var(--m3-shape-card); }
+
+@container editorial-page (max-width: 760px) {
+  .visit-flow-contact { width: 100%; justify-content: space-between; }
+}
+
+@container home-sections (max-width: 760px) {
+  .visit-flow-contact { width: 100%; justify-content: space-between; min-height: 56px; padding: 0 24px; font-size: 16px; }
+  .visit-flow-actions .home-editorial-link { align-self: flex-start; }
+}
+
+/* Keep Tailwind weight and size utilities on M3 buttons (the site ships only 400 and 700 faces). */
+.m3-btn.font-bold { font-weight: 700; }
+.m3-btn.text-sm { font-size: 14px; }
+
+/* Hero call to action: a slightly larger pill. */
+.m3-btn--hero { min-height: 48px; padding: 0 28px; font-size: 16px; }
+
+/* Top page news: carousel controls and cards (override the older rules in index.css / home-sections.css). */
+/* The news section scrolls from paper to navy (client.js sets --home-news-*), so its controls follow those variables. */
+.home-news-section { --m3-news-on: var(--home-news-heading, #0b1a2a); --m3-news-bg: var(--home-news-background, #d2d5d8); }
+.home-news-section .m3-icon-btn--outlined { border-color: color-mix(in srgb, var(--m3-news-on) 55%, transparent); background: transparent; color: var(--m3-news-on); }
+.home-news-section .m3-icon-btn--filled { border: 0; background: var(--m3-news-on); color: var(--m3-news-bg); }
+.home-news-section .m3-icon-btn--outlined:disabled { border-color: color-mix(in srgb, var(--m3-news-on) 12%, transparent); color: color-mix(in srgb, var(--m3-news-on) 38%, transparent); }
+.home-news-section .m3-icon-btn--filled:disabled { background: color-mix(in srgb, var(--m3-news-on) 12%, transparent); color: color-mix(in srgb, var(--m3-news-on) 38%, transparent); }
+.home-news-section :is(a, button):is(.m3-icon-btn, .m3-card):focus-visible { outline-color: var(--m3-news-on); }
+.home-news-section .home-news-indicator:focus-visible { outline: 2px solid var(--m3-news-on); outline-offset: 2px; }
+.home-news-section .home-news-more-link { text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.home-news-section .home-news-more-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; box-shadow: none; }
+/*
+ * Square corners site-wide: every component except buttons drops its rounding. Buttons (and their
+ * state layers), the ripple circle, the hero's ink specks, the mobile menu island and the stacked home sections keep their shapes. !important because
+ * the radii come from many places, including Tailwind utilities in the markup.
+ */
+body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action, .m3-ripple, .home-hero-speck, .m3-menu-island, .home-hero-ripple, .home-hero-shock, .home-hero-drop, .join-section, .activity-section, .visit-flow-section, .home-news-section, .site-footer-sheet),
+body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action, .home-hero-drop)::before,
+body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action, .home-hero-drop)::after {
+  border-radius: 0 !important;
+}
+.home-editorial .home-news-slide > a.m3-card:hover { box-shadow: var(--m3-elevation-1); }
+.home-editorial .home-news-slide > a.m3-card > span[aria-hidden] { font-size: 26px; }
+.home-editorial .home-news-slide > a.m3-card,
+.home-editorial .home-news-slide > a.m3-card:is(:hover, :focus-visible) { border-radius: var(--m3-shape-card); background: var(--m3-surface-low); }
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-ripple { display: none; }
+}

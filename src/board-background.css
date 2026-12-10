@@ -1,0 +1,52 @@
+/*
+ * Site-wide shogi-board background: a 9x9 board (120px squares, star points at the 3rd and 6th
+ * lines) repeated over every page surface except the footer.
+ *
+ * The tile is drawn in white and blended with `difference`, so the same lines come out slightly
+ * darker on light surfaces and slightly lighter on navy ones, including the news section while
+ * its colour changes on scroll. client.js sets --board-y on each surface to minus its page
+ * offset, so the grid lines up across section boundaries as one continuous board.
+ */
+:root {
+  --board-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='1080'%3E%3Cpath d='M120.5 0v1080M240.5 0v1080M360.5 0v1080M480.5 0v1080M600.5 0v1080M720.5 0v1080M840.5 0v1080M960.5 0v1080M0 120.5h1080M0 240.5h1080M0 360.5h1080M0 480.5h1080M0 600.5h1080M0 720.5h1080M0 840.5h1080M0 960.5h1080' stroke='%23fff' stroke-opacity='.06'/%3E%3Cpath d='M.5 0v1080M0 .5h1080' stroke='%23fff' stroke-opacity='.11' stroke-width='1.5'/%3E%3Cg fill='%23fff' fill-opacity='.24'%3E%3Ccircle cx='360.5' cy='360.5' r='3.5'/%3E%3Ccircle cx='720.5' cy='360.5' r='3.5'/%3E%3Ccircle cx='360.5' cy='720.5' r='3.5'/%3E%3Ccircle cx='720.5' cy='720.5' r='3.5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Surfaces with their own background colour. The board replaces their previous grid/mesh images. */
+.home-news-section.home-screen-section,
+.home-editorial > section.home-screen-section,
+.editorial-page,
+.editorial-band--sage {
+  background-image: var(--board-tile);
+  /* --depth-shift: the home sections' grids scroll at their own speeds (home-depth.js). */
+  background-position: center calc(var(--board-y, 0px) + var(--depth-shift, 0px));
+  background-size: 1080px 1080px;
+  background-repeat: repeat;
+  background-blend-mode: difference;
+}
+
+/* The hero's artwork covers its background, so the board sits above the artwork as a blended layer. */
+[data-home-page="true"] main > section:first-child::after {
+  position: absolute;
+  inset: 0;
+  z-index: -5;
+  background-image: var(--board-tile);
+  background-position: center var(--board-y, 0px);
+  background-size: 1080px 1080px;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  content: "";
+}
+
+/* The JOIN US board drawing is now part of the site-wide board. */
+.home-editorial .join-section::before { content: none; }
+
+/* The hero alone is white plaster (漆喰): plaster.webp is the source photo cross-faded with offset
+ * copies of itself, so it tiles without seams. The board overlay stays off here. */
+[data-home-page="true"] main > section:first-child {
+  background-color: #fff;
+  background-image: url("./assets/plaster.webp");
+  background-position: center top;
+  background-size: 1360px auto;
+  background-repeat: repeat;
+}
+[data-home-page="true"] main > section:first-child::after { content: none; }

@@ -9,30 +9,31 @@ const expectedTitles = [
   "四番目のお知らせ",
 ];
 
-test("home shows only the three newest notice titles and detail buttons", async ({ page }) => {
+const expectedIds = ["notice-newest", "notice-second", "notice-third", "notice-oldest"];
+
+test("home shows published notices as cards in the news carousel", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   const newsSection = page.getByRole("region", { name: "お知らせ" });
-  const notices = newsSection.locator("li");
+  await newsSection.scrollIntoViewIfNeeded();
+  const track = newsSection.locator("[data-cms-notice-list]");
 
   if (!fixtureSite) {
-    await expect(notices).toHaveCount(0);
     await expect(newsSection.getByText("現在、お知らせはありません。"))
       .toBeVisible();
+    await expect(track.locator("a")).toHaveCount(0);
     return;
   }
 
-  await expect(notices).toHaveCount(3);
-  await expect(notices.nth(0)).toContainText(expectedTitles[0]);
-  await expect(notices.nth(1)).toContainText(expectedTitles[1]);
-  await expect(notices.nth(2)).toContainText(expectedTitles[2]);
-  await expect(newsSection.getByText(expectedTitles[3])).toHaveCount(0);
-  await expect(newsSection.getByText("下書きのお知らせ")).toHaveCount(0);
-  await expect(newsSection.locator("time, img, article")).toHaveCount(0);
-
-  for (const notice of await notices.all()) {
-    await expect(notice.getByRole("link")).toHaveCount(2);
-    await expect(notice.getByRole("link", { name: "詳細を見る", exact: true })).toBeVisible();
+  const notices = track.locator("li");
+  await expect(notices).toHaveCount(expectedTitles.length);
+  for (const [index, title] of expectedTitles.entries()) {
+    const notice = notices.nth(index);
+    await expect(notice).toContainText(title);
+    await expect(notice.locator("time")).toHaveCount(1);
+    await expect(notice.getByRole("link")).toHaveCount(1);
+    await expect(notice.getByRole("link")).toHaveAttribute("href", `/news.html?id=${expectedIds[index]}`);
   }
+  await expect(newsSection.getByText("下書きのお知らせ")).toHaveCount(0);
 });
 
 test("news index shows four published notices in published date order", async ({ page }) => {
@@ -49,11 +50,20 @@ test("news index shows four published notices in published date order", async ({
   await expect(notices).toHaveCount(4);
   for (const [index, title] of expectedTitles.entries()) {
     await expect(notices.nth(index)).toContainText(title);
+    await expect(notices.nth(index).getByRole("heading", { level: 2, name: title })).toBeVisible();
     await expect(notices.nth(index).locator("time")).toBeVisible();
     await expect(notices.nth(index).getByRole("link", { name: "詳細を見る", exact: true }))
       .toHaveAttribute("href", `/news.html?id=${["notice-newest", "notice-second", "notice-third", "notice-oldest"][index]}`);
   }
   await expect(page.getByText("下書きのお知らせ")).toHaveCount(0);
+
+  // Only the newest notice shows its image and the first paragraph of its body.
+  const latest = notices.first();
+  await expect(latest.locator('img[alt="テスト用のお知らせ画像"]')).toBeVisible();
+  await expect(latest).toContainText("一行目の本文です。");
+  await expect(latest).toContainText("二行目の本文です。");
+  await expect(latest).not.toContainText("空行の後の段落です。");
+  await expect(page.locator("main img")).toHaveCount(1);
 });
 
 test("notice detail renders content, metadata, links, image, and returns to the index", async ({ page }) => {

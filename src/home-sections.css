@@ -1,0 +1,589 @@
+/* Figma: GWAggWVaNf0L990xWhArXb — scoped to recruitment, activity, and visit sections. */
+.home-editorial {
+  container: home-sections / inline-size;
+  --editorial-ink: #0b1a2a;
+  --editorial-paper: #d4d7da;
+  --editorial-sage: #c9d2c6;
+  --editorial-gold: #bc9865;
+  --editorial-grid-size: 400px;
+  --editorial-grid-line: rgb(11 26 42 / 8%);
+  font-family: "Shippori Mincho", "Noto Serif JP", serif;
+  color: var(--editorial-ink);
+}
+.home-editorial > section {
+  position: relative;
+  display: block;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  padding-block: clamp(88px, 8.4cqw, 132px);
+  background-image: linear-gradient(var(--editorial-grid-line) .5px, transparent .5px), linear-gradient(90deg, var(--editorial-grid-line) .5px, transparent .5px);
+  background-size: var(--editorial-grid-size) var(--editorial-grid-size);
+  background-position: center top;
+}
+.home-editorial .home-section-inner {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 112px, 1280px);
+  margin-inline: auto;
+  padding: 0;
+}
+.home-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+.home-section-kicker {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 32px;
+  color: var(--editorial-gold);
+  font-size: 13px;
+  letter-spacing: .15em;
+  line-height: 1.4;
+}
+.home-section-kicker span:nth-child(2) { width: 48px; height: 1px; background: currentColor; }
+.home-section-heading h2 {
+  margin: 0;
+  scroll-margin-top: 56px;
+  color: inherit;
+  font-size: clamp(48px, 6.2cqw, 88px);
+  font-weight: 500;
+  letter-spacing: .055em;
+  line-height: 1.4;
+}
+.home-section-heading h2 > span { display: block; }
+.home-section-heading__aside { flex-shrink: 0; padding-bottom: 12px; }
+.home-section-heading__aside p { margin: 0 0 24px; font-size: 17px; line-height: 1.8; }
+.home-editorial-link {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+  border-bottom: 1px solid currentColor;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity .25s ease, transform .25s ease;
+}
+.home-editorial-link > span[aria-hidden] { font-size: 22px; transition: transform .25s ease; }
+.home-editorial-link:hover > span[aria-hidden] { transform: translate(3px, -3px); }
+.home-editorial-link:hover { opacity: .75; }
+.home-editorial-link:active { transform: scale(.97); }
+.home-editorial :is(a, button):focus-visible {
+  outline: 2px solid #0b1a2a;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px #d4d7da;
+}
+.home-editorial .home-news-section {
+  min-height: max(780px, calc(100svh - var(--site-header-height, 80px)));
+  background-color: var(--home-news-background, #0b1a2a);
+  color: var(--home-news-heading, #f2f4f5);
+  background-image: linear-gradient(rgb(242 244 245 / 8%) .5px, transparent .5px), linear-gradient(90deg, rgb(242 244 245 / 8%) .5px, transparent .5px);
+}
+.home-editorial .home-news-section #news-title { color: inherit; }
+.home-editorial .home-news-more-link { color: inherit; }
+.home-editorial .home-news-content { margin-top: 64px; border-top: 1px solid rgb(188 152 101 / 55%); padding-top: 36px; }
+.home-editorial .home-news-track { gap: 24px; padding: 0 0 16px; }
+.home-editorial .home-news-slide { flex-basis: calc((100% - 48px) / 3); }
+.home-editorial .home-news-slide > a {
+  position: relative;
+  min-height: 300px;
+  padding: 28px;
+  border: 1px solid #b4b9be;
+  border-radius: 2px;
+  background: #d4d7da;
+  box-shadow: none;
+  transform: none;
+  transition: border-radius .45s ease, background-color .3s ease;
+}
+.home-editorial .home-news-slide > a:hover,
+.home-editorial .home-news-slide > a:focus-visible { border-radius: 32px 2px 32px 2px; background: #e4e6e8; transform: none; }
+.home-editorial .home-news-slide h3 { margin-top: 40px; font-size: 21px; font-weight: 500; line-height: 1.8; }
+.home-editorial .home-news-slide time { font-size: 13px; }
+.home-editorial .home-news-slide > a > span:last-child { font-size: 26px; }
+.home-editorial .home-news-empty {
+  position: relative;
+  min-height: 280px;
+  overflow: hidden;
+  border: 1px solid rgb(188 152 101 / 35%);
+  border-radius: 2px;
+  background: rgb(242 244 245 / 5%);
+  color: inherit;
+  box-shadow: none;
+  font-size: 18px;
+  letter-spacing: .08em;
+}
+.home-editorial .home-news-empty::before { position: absolute; right: 32px; bottom: -52px; color: rgb(188 152 101 / 12%); content: "報"; font-size: 240px; line-height: 1; pointer-events: none; }
+.home-news-pagination { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: 16px; }
+.home-news-content:has(.home-news-empty) .home-news-pagination { display: none; }
+.home-editorial .home-news-control { width: 48px; height: 48px; border-color: rgb(188 152 101 / 50%); background: transparent; color: inherit; }
+.home-editorial .home-news-indicator { background: rgb(188 152 101 / 35%); }
+.home-editorial .home-news-indicator--current { background: var(--editorial-gold); }
+.home-editorial .visit-flow-section { padding-block: 116px 100px; background-color: #c5cdd6; color: #0b1a2a; background-image: linear-gradient(var(--editorial-grid-line) .5px, transparent .5px), linear-gradient(90deg, var(--editorial-grid-line) .5px, transparent .5px); }
+.home-editorial .visit-flow-section .home-section-heading h2 { font-size: clamp(48px, 5.8cqw, 80px); }
+.home-editorial .visit-flow-section .home-section-heading__aside { color: #47514c; font-size: 16px; }
+.home-editorial .visit-flow-steps { grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr); align-items: stretch; margin-top: 64px; }
+.home-editorial .visit-flow-card { display: flex; min-height: 330px; height: 100%; flex-direction: column; gap: 32px; border: 1px solid rgb(11 26 42 / 16%); padding: 32px; background: #e2e5e7; }
+.home-editorial .visit-flow-card::before { display: none; }
+.home-editorial .visit-flow-card__index { flex-direction: row; align-items: baseline; gap: 16px; padding: 0; }
+.home-editorial .visit-flow-card__index span:first-child { color: #6f5129; font-size: 54px; }
+.home-editorial .visit-flow-card__index span + span { color: #6f5129; font-size: 13px; letter-spacing: .1em; }
+.home-editorial .visit-flow-card__content { position: relative; display: flex; flex: 1; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 0; }
+.home-editorial .visit-flow-card__content h3 { color: #0b1a2a; font-size: clamp(23px, 2.2cqw, 32px); font-weight: 500; }
+.home-editorial .visit-flow-card__content p { color: #47514c; font-size: 16px; letter-spacing: .05em; }
+.home-editorial .visit-flow-connector { align-self: center; color: #6f5129; }
+.home-editorial .visit-flow-connector span { width: 30px; }
+.visit-flow-actions { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-top: 56px; border-top: 1px solid rgb(11 26 42 / 22%); padding-top: 40px; }
+.visit-flow-contact { display: inline-flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 56px; padding: 18px 28px; background: #0b1a2a; color: #f2f4f5; font-size: 19px; transition: transform .3s ease; cursor: pointer; }
+.visit-flow-contact:hover { transform: scale(.97); }
+.visit-flow-contact:active { transform: scale(.95); }
+.visit-flow-contact > span[aria-hidden] { font-size: 26px; }
+@container home-sections (max-width: 1100px) {
+  .home-editorial .home-section-inner { width: calc(100% - 64px); }
+}
+@container home-sections (max-width: 760px) {
+  .home-editorial > section { padding-block: 72px; }
+  .home-editorial .home-section-inner { width: calc(100% - 40px); }
+  .home-section-heading { align-items: flex-start; flex-direction: column; gap: 24px; }
+  .home-section-kicker { gap: 12px; margin-bottom: 24px; font-size: 11px; }
+  .home-section-kicker span:nth-child(2) { width: 30px; }
+  .home-section-heading h2 { font-size: clamp(42px, 11cqw, 64px); }
+  .home-section-heading__aside { padding: 0; }
+  .home-section-heading__aside p { margin-bottom: 12px; font-size: 16px; }
+  .home-editorial-link { min-height: 44px; gap: 40px; font-size: 16px; }
+  .home-editorial .home-news-section { min-height: 620px; }
+  .home-editorial .home-news-content { margin-top: 36px; padding-top: 24px; }
+  .home-editorial .home-news-slide { flex-basis: 87%; }
+  .home-editorial .home-news-slide > a { min-height: 280px; padding: 24px; }
+  .home-editorial .home-news-slide h3 { font-size: 20px; }
+  .home-editorial .home-news-empty { min-height: 228px; padding: 28px 20px; font-size: 15px; letter-spacing: .02em; }
+  .home-editorial .home-news-empty::before { right: 8px; bottom: -36px; font-size: 180px; }
+  .home-editorial .visit-flow-section .home-section-heading h2 { font-size: clamp(42px, 10.5cqw, 64px); }
+  .home-editorial .visit-flow-steps { display: flex; flex-direction: column; gap: 0; margin-top: 40px; }
+  .home-editorial .visit-flow-card { min-height: 0; padding: 24px; gap: 20px; }
+  .home-editorial .visit-flow-section { padding-block: 72px; }
+  .home-editorial .visit-flow-card__content { min-height: 52px; }
+  .home-editorial .visit-flow-card__content h3 { font-size: 23px; }
+  .home-editorial .visit-flow-connector { height: 64px; flex-direction: column; }
+  .home-editorial .visit-flow-connector span { width: 1px; height: 32px; }
+  .home-editorial .visit-flow-connector svg { margin: -2px 0 0; transform: rotate(90deg); }
+  .visit-flow-actions { flex-direction: column; align-items: stretch; gap: 24px; margin-top: 36px; padding-top: 28px; }
+  .visit-flow-contact { min-height: 72px; gap: 20px; padding: 18px; font-size: 16px; }
+  .visit-flow-actions .home-editorial-link { align-self: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-editorial :is(a, button) { transition: none; }
+  .home-editorial :is(a, button):active,
+  .home-editorial .visit-flow-contact:hover,
+  .home-editorial .visit-flow-contact:active { transform: none; }
+}
+
+/* 2026-12 redesign: JOIN US as intro + feature list, ACTIVITIES as a bento grid (Material 3 cards, club colours). */
+/* JOIN US: kaya-wood ground with a vertical heading, a faint 9x9 board, and the three points set as columns. */
+.home-editorial .join-section {
+  overflow: clip;
+  background-color: #bfcbb2;
+  background-image: none;
+  color: #0b1a2a;
+}
+.home-editorial .join-section .home-section-kicker { color: #1d4521; }
+.home-editorial .join-section::before {
+  position: absolute;
+  top: 50%;
+  right: max(-160px, calc(50% - 820px));
+  width: min(62cqw, 820px);
+  aspect-ratio: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-.5 -.5 91 91'%3E%3Cpath d='M0 0h90v90H0zM10 0v90M20 0v90M30 0v90M40 0v90M50 0v90M60 0v90M70 0v90M80 0v90M0 10h90M0 20h90M0 30h90M0 40h90M0 50h90M0 60h90M0 70h90M0 80h90' fill='none' stroke='%23412b0f' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3Cg fill='%23412b0f'%3E%3Ccircle cx='30' cy='30' r='.9'/%3E%3Ccircle cx='60' cy='30' r='.9'/%3E%3Ccircle cx='30' cy='60' r='.9'/%3E%3Ccircle cx='60' cy='60' r='.9'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  opacity: .13;
+  -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 95%);
+  mask-image: linear-gradient(to left, #000 35%, transparent 95%);
+  transform: translateY(-50%);
+  content: "";
+  pointer-events: none;
+}
+.join-layout { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: clamp(56px, 7cqw, 120px); }
+.join-heading { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; }
+.home-editorial .join-heading h2 {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font-size: clamp(64px, 6.6cqw, 100px);
+  letter-spacing: .14em;
+  line-height: 1.3;
+}
+.join-main { padding-top: 64px; }
+.join-lead { margin: 0; font-size: clamp(30px, 3.2cqw, 46px); font-weight: 500; letter-spacing: .06em; line-height: 1.5; }
+.join-sub { max-width: 34em; margin: 20px 0 0; color: rgb(11 26 42 / 84%); font-size: 18px; letter-spacing: .04em; line-height: 1.9; text-wrap: pretty; }
+.join-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3cqw, 48px); margin: 72px 0 0; padding: 0; list-style: none; }
+.join-point { border-top: 1px solid rgb(11 26 42 / 30%); padding-top: 28px; }
+.join-point__mark { display: block; color: #1d4521; font-size: 56px; font-weight: 700; line-height: 1; }
+.join-point__body { margin-top: 24px; }
+.join-point__title { margin: 0; font-size: clamp(20px, 1.8cqw, 24px); font-weight: 700; letter-spacing: .06em; line-height: 1.5; }
+.join-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 64px; }
+
+.home-editorial .activity-section { background-color: var(--editorial-sage); }
+.activity-bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 16px; margin: 64px 0 0; padding: 0; list-style: none; }
+.activity-tile {
+  display: flex;
+  min-height: 248px;
+  flex-direction: column;
+  gap: 24px;
+  border: 1px solid #b5bfae;
+  border-radius: 12px;
+  padding: 32px;
+  background: #e2e5e7;
+  color: #0b1a2a;
+}
+.activity-tile--wide { grid-column: span 2; }
+.activity-tile__title { margin: 0; color: #47514c; font-size: 15px; font-weight: 400; letter-spacing: .14em; }
+.activity-tile__value { margin: auto 0 0; font-size: clamp(40px, 4.2cqw, 60px); letter-spacing: .06em; line-height: 1.2; white-space: nowrap; }
+.activity-tile__text { margin: auto 0 0; color: rgb(11 26 42 / 86%); font-size: 18px; line-height: 1.9; text-wrap: pretty; }
+.activity-tile__value + .activity-tile__text { margin-top: -8px; font-size: 15px; }
+.activity-tile--day { border-color: transparent; background: #0b1a2a; color: #f2f4f5; }
+.activity-tile--day .activity-tile__title { color: rgb(242 244 245 / 78%); }
+.activity-tile--fee { border-color: transparent; background: #1d4521; color: #f2f4f5; }
+.activity-tile--fee :is(.activity-tile__title, .activity-tile__text) { color: rgb(242 244 245 / 82%); }
+
+@container home-sections (max-width: 1100px) {
+  .join-points { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 48px; }
+  .join-point { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 24px; padding-block: 28px; }
+  .join-points > li:last-child .join-point { border-bottom: 1px solid rgb(11 26 42 / 30%); }
+  .join-point__mark { font-size: 48px; }
+  .join-point__body { margin-top: 0; }
+  .join-actions { margin-top: 48px; }
+  .activity-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .activity-tile--wide { min-height: 0; }
+}
+
+@container home-sections (max-width: 760px) {
+  .join-layout { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .home-editorial .join-heading h2 { writing-mode: horizontal-tb; white-space: normal; font-size: clamp(42px, 11cqw, 64px); letter-spacing: .055em; line-height: 1.4; }
+  .home-editorial .join-section::before { top: 24px; right: -35%; width: 110%; transform: none; opacity: .14; }
+  .join-main { padding-top: 0; }
+  .join-lead { font-size: clamp(24px, 6.4cqw, 32px); }
+  .join-sub { margin-top: 14px; font-size: 16px; }
+  .join-points { margin-top: 32px; }
+  .join-point { grid-template-columns: 44px minmax(0, 1fr); gap: 18px; padding-block: 24px; }
+  .join-point__mark { font-size: 40px; }
+  .join-point__title { font-size: 20px; }
+  .join-actions { margin-top: 36px; }
+  .activity-bento { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 40px; }
+  .activity-tile { min-height: 0; gap: 20px; padding: 24px; }
+  .activity-tile--wide { grid-column: auto; }
+  .activity-tile__value { font-size: 40px; }
+  .activity-tile__text { font-size: 16px; }
+}
+
+@container home-sections (max-width: 360px) {
+  .join-point { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+
+/* Hero: brush lettering on the left, the club emblem played onto the board at a tilt, bleeding off the right edge. */
+.home-hero-panel {
+  position: relative;
+  z-index: -10;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 330px;
+}
+
+.home-hero-stage {
+  position: relative;
+  width: 236px;
+  margin-right: -20px;
+}
+
+.home-hero-emblem {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: home-hero-place var(--hero-intro) both;
+}
+
+/* The piece falls from above (large, as if close to the viewer), speeding up, slams onto the board at 60% (660ms), squashes a
+   little and settles. The impact sets off the shockwave, the rings, the ripples across the board and a short shake. */
+.home-hero-emblem {
+  transform-origin: 50% 55%;
+  animation-duration: 1100ms;
+  animation-timing-function: linear;
+}
+
+@keyframes home-hero-place {
+  0% { opacity: 0; transform: rotate(-26deg) scale(2.6); animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.55); }
+  10% { opacity: 1; }
+  60% { transform: rotate(-15deg) scale(1); animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1); }
+  67% { transform: rotate(-15deg) scale(0.96); animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1); }
+  80% { transform: rotate(-15deg) scale(1.025); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  91% { transform: rotate(-15deg) scale(0.995); animation-timing-function: ease-out; }
+  100% { opacity: 1; transform: rotate(-15deg) scale(1); }
+}
+
+/* The shadow of the piece in its landed shape: while the piece is high it is large, soft, faint and set further off; it gathers into
+   the outline, darkest at the impact, then stays as a light contact shadow. Timed to home-hero-place. The blur sits on the outer
+   element so the outline cut by clip-path on ::before is softened, not cut off. */
+.home-hero-shadow {
+  position: absolute;
+  inset: 0;
+  opacity: 0.24;
+  filter: blur(5px);
+  pointer-events: none;
+  transform-origin: 50% 55%;
+  transform: translate(2%, 2.5%) rotate(-15deg);
+  animation: home-hero-shadow 1100ms linear both;
+}
+.home-hero-shadow::before {
+  position: absolute;
+  inset: 0;
+  background: #0b1a2a;
+  clip-path: polygon(50% 6.25%, 75.27% 20.25%, 85.06% 93.75%, 14.94% 93.75%, 24.73% 20.25%);
+  content: "";
+}
+
+@keyframes home-hero-shadow {
+  0% { opacity: 0; filter: blur(30px); transform: translate(9%, 11%) rotate(-15deg) scale(1.35); }
+  14% { opacity: 0.12; filter: blur(24px); animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.55); }
+  60% { opacity: 0.5; filter: blur(2px); transform: translate(2%, 2.5%) rotate(-15deg) scale(1); animation-timing-function: ease-out; }
+  100% { opacity: 0.24; filter: blur(5px); transform: translate(2%, 2.5%) rotate(-15deg) scale(1); }
+}
+
+/* Shockwave from the impact: a thick ring that bursts outward and thins as it goes, behind the piece. */
+.home-hero-shock {
+  position: absolute;
+  z-index: -1;
+  top: 52%;
+  left: 40%;
+  width: 80%;
+  aspect-ratio: 1;
+  border: 14px solid rgb(11 26 42 / 55%);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% -50%;
+  animation: home-hero-shock 700ms cubic-bezier(0.1, 0.7, 0.3, 1) 660ms both;
+}
+
+@keyframes home-hero-shock {
+  0% { opacity: 0.9; border-width: 18px; transform: scale(0.55); }
+  100% { opacity: 0; border-width: 1px; transform: scale(2.8); }
+}
+
+/* The whole hero jolts for a moment at the impact. */
+.home-hero-panel,
+.home-hero-layout { animation: home-hero-shake 320ms linear 660ms both; }
+
+@keyframes home-hero-shake {
+  0%, 100% { transform: none; }
+  15% { transform: translate(0, 7px); }
+  35% { transform: translate(-3px, -4px); }
+  55% { transform: translate(2px, 3px); }
+  75% { transform: translate(-1px, -1px); }
+}
+
+/* From the impact, two rings spread out from the piece like ripples on water, behind the piece. Centred on the piece as it lies
+   (its middle, turned -15deg about the 50% 89% origin, lands at about 40% 52% of the stage). */
+.home-hero-stage { isolation: isolate; }
+
+.home-hero-ripple {
+  position: absolute;
+  z-index: -1;
+  top: 52%;
+  left: 40%;
+  width: 90%;
+  aspect-ratio: 1;
+  border: 2px solid rgb(11 26 42 / 45%);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% -50%;
+  animation: home-hero-ripple 1600ms cubic-bezier(0.2, 0.6, 0.35, 1) 700ms both;
+}
+.home-hero-ripple + .home-hero-ripple { animation-delay: 900ms; }
+
+@keyframes home-hero-ripple {
+  0% { opacity: 0; transform: scale(0.7); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+
+/* As the piece lands, ripples large and small rise here and there across the board (positions, sizes and delays in HeroSection.jsx). */
+.home-hero-drops {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.home-hero-drop {
+  position: absolute;
+  aspect-ratio: 1;
+  border: 1.5px solid rgb(11 26 42 / 42%);
+  border-radius: 50%;
+  opacity: 0;
+  translate: -50% -50%;
+  animation: home-hero-drop 1100ms cubic-bezier(0.2, 0.6, 0.35, 1) both;
+}
+/* A second, fainter ring inside, as on water. */
+.home-hero-drop::after {
+  position: absolute;
+  inset: 24%;
+  border: 1px solid rgb(11 26 42 / 30%);
+  border-radius: 50%;
+  content: "";
+}
+
+@keyframes home-hero-drop {
+  0% { opacity: 0; transform: scale(0.15); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* The WebGPU piece and lettering (src/hero-piece-webgpu.js): a canvas over the whole hero, above the stage (so above the shadow and
+   shockwave). It replaces the piece and lettering <img>s, which stay in the layout as the animation clocks. */
+.home-hero-piece3d {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* home-hero-clock changes nothing; the script reads its time to run the lettering's hops and landing rings. */
+  animation: home-hero-shake 320ms linear 660ms both, home-hero-clock 3600ms linear both;
+}
+.hero-webgpu :is(.home-hero-emblem, .home-hero-brush) { visibility: hidden; }
+
+@keyframes home-hero-clock {
+  from { --hero-clock: 0; }
+  to { --hero-clock: 1; }
+}
+
+/* Landing rings of the lettering: placed, scaled and faded by the script, so no animation of their own. */
+.home-hero-land { animation: none; opacity: 0; border-width: 2px; border-color: rgb(11 26 42 / 55%); }
+
+/* Everything in the hero starts and settles together, so nothing moves after the intro. */
+:root { --hero-intro: 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+.home-hero-name,
+.home-hero-copy > div { animation: home-hero-fade var(--hero-intro) both; }
+
+@keyframes home-hero-fade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* 東京農工大学 over 将棋部 in 行書 (衡山毛筆フォント行書, outlined to SVG; the first line at half size), read left to right.
+   It stands in for the h1, which stays in the page for screen readers and search. */
+.home-hero-brush {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  margin-left: -1.5%;
+  animation: home-hero-ink var(--hero-intro) both;
+}
+
+@keyframes home-hero-ink {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); }
+  100% { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+/* Set from the page head when the opening page (hero-intro-preview.html) frames or hands off to this page. */
+.hero-intro-wait :is(.home-hero-panel, .home-hero-layout, .home-hero-piece3d, .home-hero-brush, .home-hero-emblem, .home-hero-ripple, .home-hero-shock, .home-hero-drop, .home-hero-shadow, .home-hero-name, .home-hero-copy > div) { animation-play-state: paused; }
+.hero-intro-done :is(.home-hero-panel, .home-hero-layout, .home-hero-piece3d, .home-hero-brush, .home-hero-emblem, .home-hero-shadow, .home-hero-name, .home-hero-copy > div) { animation: none; }
+.hero-intro-done .home-hero-emblem { transform: rotate(-15deg); }
+.hero-intro-done :is(.home-hero-ripple, .home-hero-shock, .home-hero-drop) { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-panel,
+  .home-hero-layout,
+  .home-hero-piece3d,
+  .home-hero-brush,
+  .home-hero-emblem,
+  .home-hero-shadow,
+  .home-hero-name,
+  .home-hero-copy > div { animation: none; }
+  .home-hero-emblem { transform: rotate(-15deg); }
+  .home-hero-ripple,
+  .home-hero-shock,
+  .home-hero-drop { display: none; }
+}
+
+@media (min-width: 768px) {
+  /* The panel starts on a board line (lines sit 60px either side of the centre). */
+  .home-hero-panel {
+    position: absolute;
+    inset: 0 0 0 calc(50% + 60px);
+    height: auto;
+  }
+
+  /* About a tenth of the piece runs off the right edge of the screen. */
+  .home-hero-stage {
+    width: clamp(330px, min(48vw, 84svh), 760px);
+    margin-right: calc(clamp(330px, min(48vw, 84svh), 760px) * -0.1);
+  }
+
+  .home-hero-copy {
+    max-width: min(620px, calc(50vw + 60px - max(0px, (100vw - 1200px) / 2) - 72px));
+  }
+}
+
+/* Depth (src/home-depth.js): below the hero, surfaces sit at different heights by colour. --depth sets how far an element lags
+   behind the scroll (further away: headings, gold rules) or runs ahead of it (nearer: the navy and green surfaces, the call to
+   action), and the nearer a surface, the deeper its shadow. Each section also lies over the one before it, casting a shadow up. */
+@property --depth { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --bg-depth { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --lag { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* The backgrounds themselves are stacked like sheets: each section lies one level above the one before it, casts a deeper shadow up
+   onto it, falls behind the scroll by --lag once past the middle of the screen so the next one slides over it, and its board grid
+   scrolls faster the higher it sits (--bg-depth shifts background-position through --depth-shift), so
+   the grids part at every seam. */
+/* The hero is the bottom sheet: it falls behind the most. */
+[data-home-page="true"] main > section:first-child { --lag: .4; }
+.home-editorial > .join-section { z-index: 1; --lag: .3; --bg-depth: .2; box-shadow: 0 -22px 40px -24px rgb(11 26 42 / 28%); }
+.home-editorial > .activity-section { z-index: 2; --lag: .2; --bg-depth: .07; box-shadow: 0 -28px 50px -26px rgb(11 26 42 / 36%), 0 -1px 0 rgb(255 255 255 / 35%); }
+.home-editorial > .visit-flow-section { z-index: 3; --lag: .1; --bg-depth: -.06; box-shadow: 0 -34px 60px -28px rgb(11 26 42 / 44%), 0 -1px 0 rgb(255 255 255 / 40%); }
+.home-news-section.home-screen-section { z-index: 4; --bg-depth: -.2; box-shadow: 0 -40px 70px -30px rgb(11 26 42 / 55%), 0 -1px 0 rgb(255 255 255 / 30%); }
+/* Every sheet from the recruitment section down has rounded top corners, showing the sheet beneath; their bottom corners sit
+   under the next sheet. */
+.home-editorial > section,
+.home-news-section.home-screen-section,
+[data-home-page="true"] > footer { border-radius: 48px 48px 0 0; }
+@media (max-width: 767px) {
+  .home-editorial > section,
+  .home-news-section.home-screen-section,
+  [data-home-page="true"] > footer { border-radius: 28px 28px 0 0; }
+}
+[data-home-page="true"] > footer { position: relative; z-index: 5; box-shadow: 0 -46px 80px -32px rgb(0 0 0 / 65%), 0 -1px 0 rgb(255 255 255 / 10%); }
+.home-editorial .home-section-heading { --depth: 0.055; }
+.home-editorial .home-section-heading h2 { text-shadow: 0 1px 0 rgb(255 255 255 / 45%), 0 14px 28px rgb(11 26 42 / 16%); }
+
+.join-main > div:first-child { --depth: 0.022; }
+.join-points > li { --depth: -0.028; }
+.join-points > li:nth-child(2) { --depth: -0.044; }
+.join-points > li:nth-child(3) { --depth: -0.061; }
+.join-point__mark { text-shadow: 0 2px 0 rgb(255 255 255 / 35%), 0 10px 18px rgb(29 69 33 / 30%); }
+.join-actions { --depth: -0.066; }
+.join-actions .m3-btn--filled { box-shadow: 0 18px 34px -12px rgb(11 26 42 / 55%), 0 4px 10px rgb(11 26 42 / 18%); }
+
+.activity-tile { box-shadow: 0 1px 0 rgb(255 255 255 / 55%) inset, 0 14px 30px -14px rgb(11 26 42 / 30%), 0 3px 8px rgb(11 26 42 / 8%); }
+.activity-tile--wide { --depth: 0.017; }
+.activity-tile--day { --depth: -0.072; box-shadow: 0 28px 56px -16px rgb(11 26 42 / 55%), 0 8px 18px rgb(11 26 42 / 25%); }
+.activity-tile--fee { --depth: -0.05; box-shadow: 0 24px 48px -16px rgb(29 69 33 / 55%), 0 6px 14px rgb(11 26 42 / 20%); }
+
+.home-editorial .visit-flow-card { box-shadow: 0 1px 0 rgb(255 255 255 / 60%) inset, 0 18px 36px -16px rgb(11 26 42 / 32%), 0 3px 8px rgb(11 26 42 / 8%); }
+.visit-flow-steps > li:first-child { --depth: -0.017; }
+.visit-flow-steps > li:last-child { --depth: -0.044; }
+.visit-flow-connector { --depth: 0.077; }
+.visit-flow-contact { --depth: 0; box-shadow: 0 22px 44px -14px rgb(11 26 42 / 60%), 0 6px 14px rgb(11 26 42 / 22%); }
+.visit-flow-actions { --depth: -0.055; }
+
+.home-news-section header { --depth: 0.044; }
+.home-news-section .home-news-content { --depth: -0.028; }
+.home-news-section .home-news-slide > a { box-shadow: 0 22px 44px -18px rgb(0 0 0 / 55%), 0 4px 10px rgb(0 0 0 / 18%); }

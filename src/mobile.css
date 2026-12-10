@@ -1,0 +1,62 @@
+/*
+ * Phone adjustments (below Tailwind's md breakpoint). Loaded last so it can
+ * override the shared styles without raising their specificity.
+ */
+@media (max-width: 767px) {
+
+  /* The club name sits small under the large brush lettering. */
+  .home-hero-copy .hero-club-name { margin-top: 16px; font-size: 1.0625rem; }
+
+  /* News: no full-screen height, and cards only as tall as their content needs. */
+  .home-news-section.home-screen-section {
+    min-height: 0;
+    padding-block: 64px;
+  }
+
+  .home-news-slide > .m3-card { min-height: 168px; }
+
+  /* 44px tall, with the text kept on the heading baseline (the header aligns items to the end). */
+  .home-news-section .home-news-more-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: flex-end;
+    padding-bottom: 4px;
+  }
+
+  /* Page dots: a 24px touch target around the small bar. */
+  .home-news-section .home-news-indicator {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    background: transparent;
+  }
+
+  .home-news-section .home-news-indicator::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 4px;
+    border-radius: 9999px;
+    background: #c4c6ce;
+    transform: translate(-50%, -50%);
+    transition: width 180ms ease;
+    content: "";
+  }
+
+  .home-news-section .home-news-indicator--current { width: 36px; background: transparent; }
+
+  .home-news-section .home-news-indicator--current::before {
+    width: 28px;
+    background: var(--home-news-indicator, #0b1a2a);
+  }
+
+  [data-news-page-indicators] { gap: 0; }
+
+  /* Footer mail link: a full-height touch target. */
+  footer a[href^="mailto:"] {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+}

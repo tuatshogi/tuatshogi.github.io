@@ -4,9 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!--seo-head-->
-  <link rel="preload" href="/src/assets/fonts/noto-sans-jp-subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/assets/fonts/shippori-mincho-regular-subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/src/assets/fonts/shippori-mincho-700-subset.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <script>
+    // The opening page plays the hero itself: hold it while framed, and skip it after the hand-off reload.
+    (function () {
+      var root = document.documentElement;
+      try { if (window.top !== window.self && window.parent.document.getElementById("site-frame")) root.classList.add("hero-intro-wait"); } catch (error) {}
+      try { if (sessionStorage.getItem("hero-intro-done")) { sessionStorage.removeItem("hero-intro-done"); root.classList.add("hero-intro-done"); } } catch (error) {}
+    })();
+  </script>
 </head>
 <body>
   <div id="root" data-page="home"><!--ssr-outlet--></div>

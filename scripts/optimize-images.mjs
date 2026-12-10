@@ -69,9 +69,11 @@ for (const job of responsiveImageJobs) {
   }
 }
 
+// The site-wide emblem is the same vector as the large hero emblem.
+const emblemSource = await sharp(source("src/assets/club-emblem.svg"), { density: 288 }).trim().png().toBuffer();
+
 for (const width of [72, 96, 144]) {
-  await sharp(source("Designer.png"))
-    .rotate()
+  await sharp(emblemSource)
     .resize({
       width,
       height: width,
@@ -93,7 +95,7 @@ for (const width of [160, 280, 320, 560]) {
 
 await copyFile(source("favicon.ico"), publicFile("favicon.ico"));
 
-const organizationEmblem = await sharp(source("Designer.png"))
+const organizationEmblem = await sharp(emblemSource)
   .resize({
     width: 396,
     height: 396,

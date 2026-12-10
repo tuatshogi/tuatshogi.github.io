@@ -1,5 +1,5 @@
 export const pages = [
-  { id: "home", path: "/", heading: "詰みは見える。" },
+  { id: "home", path: "/", heading: "東京農工大学将棋部" },
   { id: "entry", path: "/entry.html", heading: "入部案内" },
   { id: "record", path: "/record.html", heading: "大会記録" },
   { id: "introduce", path: "/introduce.html", heading: "活動紹介" },

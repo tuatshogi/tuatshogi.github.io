@@ -3,9 +3,10 @@ import { expect, test } from "@playwright/test";
 test("initial empty notices are visible on the home page", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   const newsSection = page.getByRole("region", { name: "お知らせ" });
+  await newsSection.scrollIntoViewIfNeeded();
   await expect(newsSection.getByText("現在、お知らせはありません。"))
     .toBeVisible();
-  await expect(newsSection.locator("li")).toHaveCount(0);
+  await expect(newsSection.locator("[data-cms-notice-list] a")).toHaveCount(0);
 });
 
 test("initial empty notices are visible on the news index", async ({ page }) => {
