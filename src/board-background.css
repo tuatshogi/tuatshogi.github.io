@@ -17,7 +17,8 @@
 .editorial-page,
 .editorial-band--sage {
   background-image: var(--board-tile);
-  background-position: center var(--board-y, 0px);
+  /* --depth-shift: the home sections' grids scroll at their own speeds (home-depth.js). */
+  background-position: center calc(var(--board-y, 0px) + var(--depth-shift, 0px));
   background-size: 1080px 1080px;
   background-repeat: repeat;
   background-blend-mode: difference;

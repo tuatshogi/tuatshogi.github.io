@@ -539,13 +539,24 @@
    action), and the nearer a surface, the deeper its shadow. Each section also lies over the one before it, casting a shadow up. */
 @property --depth { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --bg-depth { syntax: "<number>"; inherits: false; initial-value: 0; }
-.home-editorial > section,
-.home-news-section.home-screen-section { box-shadow: 0 -28px 56px -28px rgb(11 26 42 / 32%), 0 -1px 0 rgb(255 255 255 / 35%); }
+/* The backgrounds themselves sit at two levels, alternating: raised surfaces (activity, news) lie over their neighbours and cast
+   shadows on them both ways, sunken ones (recruitment, visit) are shaded in at their edges. Each board grid also scrolls at its
+   level's speed (--bg-depth shifts background-position through --depth-shift), so the grids part at every seam. */
+.home-editorial > .join-section,
+.home-editorial > .visit-flow-section {
+  z-index: 0;
+  --bg-depth: .12;
+  box-shadow: inset 0 22px 36px -22px rgb(11 26 42 / 30%), inset 0 -22px 36px -22px rgb(11 26 42 / 30%);
+}
+.home-editorial > .activity-section,
+.home-news-section.home-screen-section {
+  z-index: 2;
+  --bg-depth: -.1;
+  box-shadow: 0 -30px 54px -26px rgb(11 26 42 / 45%), 0 30px 54px -26px rgb(11 26 42 / 45%), 0 -1px 0 rgb(255 255 255 / 40%);
+}
 .home-editorial .home-section-heading { --depth: 0.055; }
 .home-editorial .home-section-heading h2 { text-shadow: 0 1px 0 rgb(255 255 255 / 45%), 0 14px 28px rgb(11 26 42 / 16%); }
 
-.home-editorial .join-section { --bg-depth: 0.154; }
-.home-editorial .join-section::before { translate: 0 var(--depth-shift, 0px); }
 .join-main > div:first-child { --depth: 0.022; }
 .join-points > li { --depth: -0.028; }
 .join-points > li:nth-child(2) { --depth: -0.044; }
