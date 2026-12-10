@@ -411,7 +411,7 @@ export async function mountHeroPiece(section) {
     const out = [(rest.x - ox) / k, (rest.y - oy) / k, TEXT_THICK, time === null ? 0 : 1];
     const span = Math.hypot(section.clientWidth, section.clientHeight);
     glyphs.text.centres.forEach(([cx, cy, size, area], index) => {
-      const hop = HOP * HANG[index] * clamp((meanSize / size) ** 1.6, 0.5, 1.8);
+      const hop = HOP * HANG[index] * clamp((meanSize / size) ** 0.7, 0.9, 1.5);
       const x = ox + cx * k;
       const y = oy + cy * k;
       const reach = Math.hypot(x - rest.x, y - rest.y);
