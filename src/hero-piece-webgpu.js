@@ -18,7 +18,13 @@ const INK = [0.043, 0.102, 0.165]; // #0b1a2a
 const IMPACT = 660;
 const WAVE_SPEED = 1 / 650; // section diagonals per ms
 const HOP = 820;
-const WAVE_SPAN = 1800;
+// The hops run on the canvas's own clock animation (home-hero-clock in home-sections.css), for this long after the landing.
+const WAVE_SPAN = 4000 - IMPACT;
+// Each character's chain of bounces: [height, length] against its first leap; it flips over in the first one.
+const BOUNCES = [[1, 1], [0.3, 0.55], [0.1, 0.32], [0.035, 0.19]];
+// A ring spreads on the board from where a character lands, for this long (ms), on the first three landings.
+const LANDING_RIPPLE = 1000;
+const LANDING_SIZES = [1.5, 0.95, 0.6];
 const CHARS = 9;
 // The lettering is drawn this much thicker than its mesh.
 const TEXT_THICK = 1.8;
@@ -318,10 +324,18 @@ export async function mountHeroPiece(section) {
   const context = canvas.getContext("webgpu");
   context.configure({ device, format, alphaMode: "premultiplied" });
   section.append(canvas);
-  // The canvas joins late; put its shake on the same timeline as the rest of the hero.
-  const shake = canvas.getAnimations()[0];
+  // The canvas joins late; put its shake and clock on the same timeline as the rest of the hero.
   const started = image.getAnimations().find((x) => x.animationName === "home-hero-place");
-  if (shake && started?.currentTime != null) shake.currentTime = started.currentTime;
+  if (started?.currentTime != null) canvas.getAnimations().forEach((a) => { a.currentTime = started.currentTime; });
+
+  // Landing rings, drawn like the hero's other drops but placed and timed from here.
+  const drops = section.querySelector(".home-hero-drops");
+  const landRings = drops ? glyphs.text.centres.map(() => LANDING_SIZES.map(() => {
+    const ring = document.createElement("span");
+    ring.className = "home-hero-drop home-hero-land";
+    drops.append(ring);
+    return ring;
+  })) : [];
 
   let size = [0, 0];
   let targets = null;
@@ -366,28 +380,52 @@ export async function mountHeroPiece(section) {
   };
 
   // Like menko slapped by the piece: each character is thrown up when the wave front gets to it, flips over once away from the
-  // piece, and comes down on its own place with a small bounce. How high and how far it flies goes inversely with its size, so
-  // the small upper line leaps the most. Heights are against the camera height so nothing reaches it.
+  // piece, and comes down on its own place in a chain of smaller and smaller bounces, a ring spreading from it as it lands. How
+  // high and how far it flies goes inversely with its size, so the small upper line leaps the most. Heights are against the
+  // camera height so nothing reaches it.
   const meanSize = glyphs.text.centres.reduce((sum, c) => sum + c[2], 0) / glyphs.text.centres.length;
+  const bounce = (t) => {
+    let start = 0;
+    for (const [index, [height, length]] of BOUNCES.entries()) {
+      if (t < start + length) {
+        const b = (t - start) / length;
+        const lift = height * 4 * b * (1 - b);
+        // The flip, then a rock to alternate sides on each bounce after it.
+        const lean = index === 0 ? 2 * Math.PI * b * b * (3 - 2 * b) : (index % 2 ? 0.7 : -0.7) * height * Math.sin(Math.PI * b);
+        return [lift, lean];
+      }
+      start += length;
+    }
+    return [0, 0];
+  };
+  const landings = BOUNCES.slice(0, LANDING_SIZES.length).map((_, index) => BOUNCES.slice(0, index + 1).reduce((sum, [, length]) => sum + length, 0));
   const hops = (time, rest, ox, oy, k, dist) => {
     const out = [(rest.x - ox) / k, (rest.y - oy) / k, TEXT_THICK, time === null ? 0 : 1];
-    if (time === null) return out;
     const span = Math.hypot(section.clientWidth, section.clientHeight);
-    for (const [cx, cy, size] of glyphs.text.centres) {
-      const reach = Math.hypot(ox + cx * k - rest.x, oy + cy * k - rest.y);
-      const t = (time - reach / (span * WAVE_SPEED)) / HOP;
-      const high = dist * 0.3 * Math.min(1.7, Math.max(0.5, meanSize / size)) * (1 - 0.35 * Math.min(1, reach / span)) / k;
-      let lift = 0, lean = 0;
-      if (t > 0 && t < 1) {
-        lift = high * 4 * t * (1 - t);
-        lean = 2 * Math.PI * t * t * (3 - 2 * t);
-      } else if (t >= 1 && t < 1.4) {
-        const b = (t - 1) / 0.4;
-        lift = high * 0.12 * 4 * b * (1 - b);
-        lean = 0.25 * Math.sin(Math.PI * b);
+    glyphs.text.centres.forEach(([cx, cy, size], index) => {
+      const x = ox + cx * k;
+      const y = oy + cy * k;
+      const reach = Math.hypot(x - rest.x, y - rest.y);
+      const t = time === null ? -1 : (time - reach / (span * WAVE_SPEED)) / HOP;
+      if (time !== null) {
+        const high = dist * 0.3 * Math.min(1.7, Math.max(0.5, meanSize / size)) * (1 - 0.35 * Math.min(1, reach / span)) / k;
+        const [lift, lean] = t > 0 ? bounce(t) : [0, 0];
+        out.push(cx, cy, lift * high, lean);
       }
-      out.push(cx, cy, lift, lean);
-    }
+      landRings[index]?.forEach((ring, landing) => {
+        const p = time === null ? -1 : ((t - landings[landing]) * HOP) / LANDING_RIPPLE;
+        if (p < 0 || p >= 1) {
+          ring.style.opacity = "0";
+          return;
+        }
+        const eased = 1 - (1 - p) ** 3;
+        ring.style.left = `${x}px`;
+        ring.style.top = `${y}px`;
+        ring.style.width = `${size * k * LANDING_SIZES[landing]}px`;
+        ring.style.transform = `scale(${0.25 + 0.75 * eased})`;
+        ring.style.opacity = String(Math.min(1, p * 8) * (1 - p));
+      });
+    });
     return out;
   };
 
@@ -473,9 +511,8 @@ export async function mountHeroPiece(section) {
   // The clocks are the CSS animations of the hidden <img>s: the piece's fall and the lettering's ink.
   const clocks = [[image, "home-hero-place", DURATION, null], [brush, "home-hero-ink", INK_DURATION, INK_EASE]];
   const running = (element, name) => element.getAnimations().find((a) => a.animationName === name && a.playState !== "finished");
-  const ripple = section.querySelector(".home-hero-ripple + .home-hero-ripple");
   const waveNow = () => {
-    const animation = ripple && running(ripple, "home-hero-ripple");
+    const animation = running(canvas, "home-hero-clock");
     const t = animation ? (Number(animation.currentTime) || 0) - IMPACT : Infinity;
     return t >= 0 && t < WAVE_SPAN ? t : null;
   };
@@ -496,7 +533,7 @@ export async function mountHeroPiece(section) {
     const key = [...now, scrollLook()].join();
     if (key !== last) safeDraw(now);
     last = key;
-    frame = clocks.some(([element, name]) => running(element, name)) || (ripple && running(ripple, "home-hero-ripple")) ? requestAnimationFrame(tick) : 0;
+    frame = clocks.some(([element, name]) => running(element, name)) || running(canvas, "home-hero-clock") ? requestAnimationFrame(tick) : 0;
   };
   const onScroll = () => {
     if (!frame) frame = requestAnimationFrame(tick);
@@ -511,6 +548,7 @@ export async function mountHeroPiece(section) {
     window.removeEventListener("scroll", onScroll);
     section.classList.remove("hero-webgpu");
     canvas.remove();
+    landRings.flat().forEach((ring) => ring.remove());
     device.destroy();
   };
   const safeDraw = (now) => {

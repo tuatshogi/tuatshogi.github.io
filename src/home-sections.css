@@ -455,9 +455,18 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  animation: home-hero-shake 320ms linear 660ms both;
+  /* home-hero-clock changes nothing; the script reads its time to run the lettering's hops and landing rings. */
+  animation: home-hero-shake 320ms linear 660ms both, home-hero-clock 4000ms linear both;
 }
 .hero-webgpu :is(.home-hero-emblem, .home-hero-brush) { visibility: hidden; }
+
+@keyframes home-hero-clock {
+  from { --hero-clock: 0; }
+  to { --hero-clock: 1; }
+}
+
+/* Landing rings of the lettering: placed, scaled and faded by the script, so no animation of their own. */
+.home-hero-land { animation: none; opacity: 0; border-width: 2px; border-color: rgb(11 26 42 / 55%); }
 
 /* Everything in the hero starts and settles together, so nothing moves after the intro. */
 :root { --hero-intro: 900ms cubic-bezier(0.22, 1, 0.36, 1); }
