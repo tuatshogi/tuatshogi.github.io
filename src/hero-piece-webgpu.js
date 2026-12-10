@@ -19,7 +19,7 @@ const IMPACT = 660;
 const WAVE_SPEED = 1 / 650; // section diagonals per ms
 const HOP = 820;
 // The hops run on the canvas's own clock animation (home-hero-clock in home-sections.css), for this long after the landing.
-const WAVE_SPAN = 4000 - IMPACT;
+const WAVE_SPAN = 5400 - IMPACT;
 // Each character's chain of bounces: [height, length] against its first leap; it flips over in the first one.
 const BOUNCES = [[1, 1], [0.3, 0.55], [0.1, 0.32], [0.035, 0.19]];
 // A ring spreads on the board from where a character lands, for this long (ms), on the first three landings.
@@ -222,7 +222,7 @@ async function loadGlyphs() {
       bounds[c] = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)];
       out.set([x, y, z, ...n, delay, c, 2], i * 9);
     }
-    out.centres = bounds.map(([x0, y0, x1, y1]) => [(x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0)]);
+    out.centres = bounds.map(([x0, y0, x1, y1]) => [(x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0), (x1 - x0) * (y1 - y0)]);
     return out;
   };
   const textVertices = expand(0, textVerts);
@@ -383,7 +383,11 @@ export async function mountHeroPiece(section) {
   // piece, and comes down on its own place in a chain of smaller and smaller bounces, a ring spreading from it as it lands. How
   // high and how far it flies goes inversely with its size, so the small upper line leaps the most. Heights are against the
   // camera height so nothing reaches it.
-  const meanSize = glyphs.text.centres.reduce((sum, c) => sum + c[2], 0) / glyphs.text.centres.length;
+  // How long a character stays up goes inversely with its size, how high it goes inversely with its area, so landings spread out.
+  const mean = (i) => glyphs.text.centres.reduce((sum, c) => sum + c[i], 0) / glyphs.text.centres.length;
+  const meanSize = mean(2);
+  const meanArea = mean(3);
+  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
   const bounce = (t) => {
     let start = 0;
     for (const [index, [height, length]] of BOUNCES.entries()) {
@@ -402,18 +406,19 @@ export async function mountHeroPiece(section) {
   const hops = (time, rest, ox, oy, k, dist) => {
     const out = [(rest.x - ox) / k, (rest.y - oy) / k, TEXT_THICK, time === null ? 0 : 1];
     const span = Math.hypot(section.clientWidth, section.clientHeight);
-    glyphs.text.centres.forEach(([cx, cy, size], index) => {
+    glyphs.text.centres.forEach(([cx, cy, size, area], index) => {
+      const hop = HOP * clamp((meanSize / size) ** 1.6, 0.5, 2.2);
       const x = ox + cx * k;
       const y = oy + cy * k;
       const reach = Math.hypot(x - rest.x, y - rest.y);
-      const t = time === null ? -1 : (time - reach / (span * WAVE_SPEED)) / HOP;
+      const t = time === null ? -1 : (time - reach / (span * WAVE_SPEED)) / hop;
       if (time !== null) {
-        const high = dist * 0.3 * Math.min(1.7, Math.max(0.5, meanSize / size)) * (1 - 0.35 * Math.min(1, reach / span)) / k;
+        const high = dist * 0.28 * clamp((meanArea / area) ** 0.8, 0.35, 2.2) * (1 - 0.35 * Math.min(1, reach / span)) / k;
         const [lift, lean] = t > 0 ? bounce(t) : [0, 0];
         out.push(cx, cy, lift * high, lean);
       }
       landRings[index]?.forEach((ring, landing) => {
-        const p = time === null ? -1 : ((t - landings[landing]) * HOP) / LANDING_RIPPLE;
+        const p = time === null ? -1 : ((t - landings[landing]) * hop) / LANDING_RIPPLE;
         if (p < 0 || p >= 1) {
           ring.style.opacity = "0";
           return;
