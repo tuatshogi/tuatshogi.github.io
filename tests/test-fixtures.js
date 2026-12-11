@@ -17,5 +17,7 @@ export const viewports = [
 export async function visitPage(page, pageDefinition, viewport) {
   await page.setViewportSize(viewport);
   await page.goto(pageDefinition.path, { waitUntil: "networkidle" });
+  // Shippori Mincho is added by client.js after load; wait for it so text is measured and drawn in its final face.
+  await page.waitForFunction(() => document.documentElement.classList.contains("fonts-loaded"));
   await page.evaluate(() => document.fonts.ready);
 }

@@ -330,7 +330,9 @@ export async function mountHeroPiece(section) {
   section.append(canvas);
   // The canvas joins late; put its shake and clock on the same timeline as the rest of the hero.
   const started = image.getAnimations().find((x) => x.animationName === "home-hero-place");
-  if (started?.currentTime != null) canvas.getAnimations().forEach((a) => { a.currentTime = started.currentTime; });
+  // Start times rather than current times: a finished animation holds its current time at its end, which would rewind the clock.
+  if (started?.startTime != null) canvas.getAnimations().forEach((a) => { a.startTime = started.startTime; });
+  else if (started?.currentTime != null) canvas.getAnimations().forEach((a) => { a.currentTime = started.currentTime; });
 
   // Landing rings, drawn like the hero's other drops but placed and timed from here.
   const drops = section.querySelector(".home-hero-drops");
