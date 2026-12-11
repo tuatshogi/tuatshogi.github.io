@@ -26,6 +26,9 @@
   color: var(--editorial-ink);
   font-family: "Shippori Mincho", "Noto Serif JP", serif;
 }
+/* The news, notice and record pages fill in from the CMS after the first paint. They start a full screen tall, so the footer is
+   below the fold until then and the content arriving does not push it out of view (a layout shift). */
+#root:is([data-page="news"], [data-page="notice"], [data-page="record"]) .editorial-page { min-height: 100svh; }
 .editorial-page :is(a, button):focus-visible {
   outline: 2px solid var(--editorial-ink);
   outline-offset: 3px;

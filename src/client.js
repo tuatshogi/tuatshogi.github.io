@@ -392,8 +392,11 @@ if (rootElement) {
         picture.append(source);
       }
       const img = element("img");
-      // Set loading before src so the browser treats the image as lazy, as the prerendered markup does.
-      img.loading = "lazy";
+      // Set loading before src. On the news list the newest notice's picture sits at the top of the screen and is its largest
+      // paint, so it loads at once and first; elsewhere it is lazy, as the prerendered markup is.
+      const onTop = rootElement.dataset.page === "news" && !requestedNoticeId;
+      img.loading = onTop ? "eager" : "lazy";
+      if (onTop) img.fetchPriority = "high";
       img.decoding = "async";
       img.src = image.path;
       img.alt = image.alt;
@@ -676,7 +679,10 @@ if (rootElement) {
       }
     };
 
-    scheduleSync();
+    // The news, notice and record pages are built from the CMS data, so it is fetched straight away there; the home page only
+    // refreshes its news section, so it waits until the main thread is idle.
+    if (cmsPage === "home") scheduleSync();
+    else void sync();
     window.setInterval(() => {
       if (document.visibilityState === "visible") scheduleSync();
     }, cmsRefreshIntervalMs);
