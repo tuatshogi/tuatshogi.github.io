@@ -6,25 +6,11 @@
   src: url("./assets/fonts/yuji-syuku-club-name-subset.woff2") format("woff2");
 }
 
-@font-face {
-  font-family: "Shippori Mincho";
-  font-style: normal;
-  font-weight: 400;
-  font-display: optional;
-  src: url("./assets/fonts/shippori-mincho-regular-subset.woff2") format("woff2");
-}
+/* Shippori Mincho is loaded by client.js once the page has loaded (see loadMincho), so its 140 kB stay off the first paint. */
 
 .hero-club-name {
   font-family: "Yuji Syuku", serif;
   font-weight: 400;
-}
-
-@font-face {
-  font-family: "Shippori Mincho";
-  font-style: normal;
-  font-weight: 700;
-  font-display: optional;
-  src: url("./assets/fonts/shippori-mincho-700-subset.woff2") format("woff2");
 }
 
 @tailwind base;

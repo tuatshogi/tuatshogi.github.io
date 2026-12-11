@@ -4,6 +4,8 @@ import "./page-sections.css";
 import "./material.css";
 import "./mobile.css";
 import "./board-background.css";
+import minchoRegular from "./assets/fonts/shippori-mincho-regular-subset.woff2?url";
+import mincho700 from "./assets/fonts/shippori-mincho-700-subset.woff2?url";
 import {
   cmsRefreshIntervalMs,
   fetchCmsSnapshot,
@@ -42,7 +44,18 @@ if (menuToggle && mobileNavigation) {
     mobileNavigation.style.setProperty("--menu-radius", `${radius}px`);
   };
 
+  // Measured on the way open rather than at load, so the page's first layout is not forced from script; a resize measures again
+  // next time. The closed circle takes the new centre before the open class goes on, so the opening grows from the button.
+  let originPlaced = false;
   const setMenuOpen = (open, { restoreFocus = false } = {}) => {
+    if (open && !originPlaced) {
+      // Snap the closed circle to the new centre; its closing transition would otherwise carry it there from the old one.
+      mobileNavigation.style.transition = "none";
+      placeMenuOrigin();
+      originPlaced = true;
+      void mobileNavigation.offsetWidth;
+      mobileNavigation.style.transition = "";
+    }
     menuToggle.setAttribute("aria-expanded", String(open));
     mobileNavigation.setAttribute("aria-hidden", String(!open));
     mobileNavigation.inert = !open;
@@ -53,8 +66,10 @@ if (menuToggle && mobileNavigation) {
     }
   };
 
-  placeMenuOrigin();
-  window.addEventListener("resize", placeMenuOrigin, { passive: true });
+  window.addEventListener("resize", () => {
+    if (isMenuOpen()) placeMenuOrigin();
+    else originPlaced = false;
+  }, { passive: true });
   menuToggle.addEventListener("click", () => setMenuOpen(!isMenuOpen()));
 
   for (const link of menuLinks) {
@@ -144,7 +159,8 @@ if (boardSurfaces.length > 0) {
     if (!boardFrame) boardFrame = window.requestAnimationFrame(alignBoard);
   };
 
-  alignBoard();
+  // In the next frame rather than now, so the first layout is not forced from this script.
+  scheduleBoardAlign();
   window.addEventListener("load", scheduleBoardAlign);
   if (typeof ResizeObserver === "function") {
     const boardResizeObserver = new ResizeObserver(scheduleBoardAlign);
@@ -190,7 +206,7 @@ if (homeNewsSection) {
     });
   };
 
-  updateScrollColor();
+  scheduleScrollColorUpdate();
   window.addEventListener("scroll", scheduleScrollColorUpdate, { passive: true });
   window.addEventListener("resize", scheduleScrollColorUpdate);
   reducedMotionQuery.addEventListener("change", scheduleScrollColorUpdate);
@@ -614,8 +630,13 @@ if (rootElement) {
   const cmsPage = rootElement.dataset.page;
   const usesCmsData = ["home", "record", "news", "notice"].includes(cmsPage);
 
-  updateNewsCarousels();
-  window.addEventListener("resize", updateNewsCarousels, { passive: true });
+  // Measured in the next frame, so this script does not force the first layout.
+  let newsFrame = 0;
+  const scheduleNewsCarousels = () => {
+    if (!newsFrame) newsFrame = requestAnimationFrame(() => { newsFrame = 0; updateNewsCarousels(); });
+  };
+  scheduleNewsCarousels();
+  window.addEventListener("resize", scheduleNewsCarousels, { passive: true });
 
   if (shouldUseCms() && usesCmsData) {
     let syncInFlight;
@@ -666,18 +687,45 @@ if (rootElement) {
   }
 }
 
-// Draw the hero piece as a solid 3D piece where WebGPU is available; the module loads only then.
+// The enhancements below load once the page has loaded and the main thread is idle, so they never hold up its first paint.
+const afterLoad = (task, delay = 0) => {
+  const idle = () => ("requestIdleCallback" in window ? window.requestIdleCallback(task, { timeout: 1200 }) : setTimeout(task, 200));
+  const run = () => setTimeout(idle, delay);
+  if (document.readyState === "complete") run();
+  else window.addEventListener("load", run, { once: true });
+};
+
+// Shippori Mincho joins after the first paint: the text shows in the fallback serif until it arrives (its Japanese is full-width,
+// so nothing moves), and <html> gets .fonts-loaded once both weights are in. The extra wait keeps these 140 kB clear of the
+// largest paint, which can land just after the load event.
+afterLoad(() => {
+  const done = () => document.documentElement.classList.add("fonts-loaded");
+  if (!("fonts" in document) || typeof FontFace !== "function") return done();
+  const faces = [[minchoRegular, "400"], [mincho700, "700"]].map(([url, weight]) => {
+    try {
+      const face = new FontFace("Shippori Mincho", `url("${url}") format("woff2")`, { weight, style: "normal", display: "swap" });
+      document.fonts.add(face);
+      return face.load();
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  });
+  Promise.allSettled(faces).then(done);
+}, 1500);
+
+// Draw the hero piece as a solid 3D piece where WebGPU is available; the module loads only then. It follows the CSS animation
+// clocks, so it picks the intro up wherever it has got to.
 const heroStage = document.querySelector(".home-hero-stage");
-if (heroStage && "gpu" in navigator) {
+if (heroStage && "gpu" in navigator) afterLoad(() => {
   import("./hero-piece-webgpu.js")
     .then(({ mountHeroPiece }) => mountHeroPiece(heroStage.closest("section")))
     .catch(() => {});
-}
+});
 
 // Sections below the hero move at different speeds by colour as the page scrolls; loaded only where motion is welcome.
 const depthRoots = Array.from(document.querySelectorAll("[data-home-page=\"true\"] main > section:first-child, .home-editorial, .home-news-section"));
-if (depthRoots.length && !reducedMotionQuery.matches) {
+if (depthRoots.length && !reducedMotionQuery.matches) afterLoad(() => {
   import("./home-depth.js")
     .then(({ mountDepth }) => mountDepth(depthRoots))
     .catch(() => {});
-}
+});

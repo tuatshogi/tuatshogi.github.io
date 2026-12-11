@@ -545,11 +545,13 @@
    scrolls faster the higher it sits (--bg-depth shifts background-position through --depth-shift), so
    the grids part at every seam. */
 /* The hero is the bottom sheet: it falls behind the most. */
-[data-home-page="true"] main > section:first-child { --lag: .4; }
-.home-editorial > .join-section { z-index: 1; --lag: .3; --bg-depth: .2; box-shadow: 0 -22px 40px -24px rgb(11 26 42 / 28%); }
-.home-editorial > .activity-section { z-index: 2; --lag: .2; --bg-depth: .07; box-shadow: 0 -28px 50px -26px rgb(11 26 42 / 36%), 0 -1px 0 rgb(255 255 255 / 35%); }
-.home-editorial > .visit-flow-section { z-index: 3; --lag: .1; --bg-depth: -.06; box-shadow: 0 -34px 60px -28px rgb(11 26 42 / 44%), 0 -1px 0 rgb(255 255 255 / 40%); }
-.home-news-section.home-screen-section { z-index: 4; --bg-depth: -.2; box-shadow: 0 -40px 70px -30px rgb(11 26 42 / 55%), 0 -1px 0 rgb(255 255 255 / 30%); }
+[data-home-page="true"] main > section:first-child { --lag: .72; }
+/* Sections falling behind stay inside main, so they never stretch the page below the footer. */
+[data-home-page="true"] main { overflow-y: clip; }
+.home-editorial > .join-section { z-index: 1; --lag: .5; --bg-depth: .2; box-shadow: 0 -22px 40px -24px rgb(11 26 42 / 28%); }
+.home-editorial > .activity-section { z-index: 2; --lag: .82; --bg-depth: .07; box-shadow: 0 -28px 50px -26px rgb(11 26 42 / 36%), 0 -1px 0 rgb(255 255 255 / 35%); }
+.home-editorial > .visit-flow-section { z-index: 3; --lag: .4; --bg-depth: -.06; box-shadow: 0 -34px 60px -28px rgb(11 26 42 / 44%), 0 -1px 0 rgb(255 255 255 / 40%); }
+.home-news-section.home-screen-section { z-index: 4; --lag: .64; --bg-depth: -.2; box-shadow: 0 -40px 70px -30px rgb(11 26 42 / 55%), 0 -1px 0 rgb(255 255 255 / 30%); }
 /* Every sheet from the recruitment section to the news has rounded top corners, showing the sheet beneath; their bottom corners
    sit under the next sheet. The footer stays square. */
 .home-editorial > section,
