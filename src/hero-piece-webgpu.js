@@ -327,13 +327,14 @@ export async function mountHeroPiece(section) {
 
   let size = [0, 0];
   let targets = null;
-  const layout = () => {
+  // Phones draw at up to 1.5x: the 4x multisampling hides the difference, and a full-height hero at 3x is a lot of pixels.
+  const coarse = window.matchMedia("(pointer: coarse)");
+  const layout = (geo) => {
     const max = device.limits.maxTextureDimension2D;
-    // Phones draw at up to 1.5x: the 4x multisampling hides the difference, and a full-height hero at 3x is a lot of pixels.
-    const cap = window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2;
-    const ratio = Math.min(window.devicePixelRatio || 1, cap, max / Math.max(1, section.clientWidth), max / Math.max(1, section.clientHeight));
-    const width = Math.max(1, Math.round(section.clientWidth * ratio));
-    const height = Math.max(1, Math.round(section.clientHeight * ratio));
+    const cap = coarse.matches ? 1.5 : 2;
+    const ratio = Math.min(window.devicePixelRatio || 1, cap, max / Math.max(1, geo.width), max / Math.max(1, geo.height));
+    const width = Math.max(1, Math.round(geo.width * ratio));
+    const height = Math.max(1, Math.round(geo.height * ratio));
     if (width !== size[0] || height !== size[1] || !targets) {
       size = [width, height];
       canvas.width = width;
@@ -368,6 +369,12 @@ export async function mountHeroPiece(section) {
     const x = Math.min(1, Math.max(0, -section.getBoundingClientRect().top / Math.max(1, section.offsetHeight)));
     return x * x * (3 - 2 * x);
   };
+  // Every layout read a frame needs, taken together before anything is written, so a frame never forces style or layout again
+  // (a read after a ring's style write would).
+  const measure = () => {
+    const [bx, by] = offsetIn(brush);
+    return { width: section.clientWidth, height: section.clientHeight, rest: restPlace(), look: scrollLook(), bx, by, bw: brush.offsetWidth };
+  };
 
   // Like menko slapped by the piece: each character is thrown up when the wave front gets to it, flips over once away from the
   // piece, and comes down on its own place in a chain of smaller and smaller bounces, a ring spreading from it as it lands. How
@@ -393,9 +400,9 @@ export async function mountHeroPiece(section) {
     return [0, 0];
   };
   const landings = BOUNCES.slice(0, LANDING_SIZES.length).map((_, index) => BOUNCES.slice(0, index + 1).reduce((sum, [, length]) => sum + length, 0));
-  const hops = (time, rest, ox, oy, k, dist) => {
+  const hops = (time, rest, ox, oy, k, dist, geo) => {
     const out = [(rest.x - ox) / k, (rest.y - oy) / k, TEXT_THICK, time === null ? 0 : 1];
-    const span = Math.hypot(section.clientWidth, section.clientHeight);
+    const span = Math.hypot(geo.width, geo.height);
     glyphs.text.centres.forEach(([cx, cy, size, area], index) => {
       const hop = HOP * HANG[index] * clamp((meanSize / size) ** 0.7, 0.9, 1.5);
       const x = ox + cx * k;
@@ -425,14 +432,13 @@ export async function mountHeroPiece(section) {
   };
 
   let disposed = false;
-  const draw = (progress, inkProgress, waveTime) => {
+  const draw = (progress, inkProgress, waveTime, geo) => {
     if (disposed) return;
-    layout();
-    const rest = restPlace();
+    layout(geo);
+    const { rest, look } = geo;
     // The camera looks straight down from a point to the lower left of the piece, so the thick base and the left wall show. As the
     // page scrolls past the hero it swings further out and lower, so the walls of the piece and the lettering open up. Points on the
     // board (z = 0) project to the same place whatever the camera, so the CSS shadow and ripples stay put.
-    const look = scrollLook();
     const camX = rest.x - rest.side * (0.7 + 0.9 * look);
     const camY = rest.y + rest.side * (0.9 + 0.5 * look);
     const dist = rest.side * (1.6 - 0.55 * look);
@@ -454,18 +460,18 @@ export async function mountHeroPiece(section) {
     const write = (buffer, matrix, alpha, rise, hops, shadow = 0) => {
       const uniforms = new Float32Array(UNIFORM_SIZE / 4);
       uniforms.set(matrix, 0);
-      uniforms.set([camX, camY, dist, shadow, section.clientWidth / 2, section.clientHeight / 2, alpha, rise], 16);
+      uniforms.set([camX, camY, dist, shadow, geo.width / 2, geo.height / 2, alpha, rise], 16);
       if (hops) uniforms.set(hops, 24);
       device.queue.writeBuffer(buffer, 0, uniforms);
     };
     write(pieceUniforms, model, sample(KEYS.alpha, progress), 1);
     // The lettering lies on the board where the brush <img> sits; glyph units are the brush SVG's.
-    const [bx, by] = offsetIn(brush);
-    const k = brush.offsetWidth / BRUSH_VIEWBOX[2];
+    const { bx, by } = geo;
+    const k = geo.bw / BRUSH_VIEWBOX[2];
     const ox = bx - BRUSH_VIEWBOX[0] * k;
     const oy = by - BRUSH_VIEWBOX[1] * k;
     const textModel = modelMatrix(ox, oy, 0, 0, 0, 0, k, 1);
-    const textHops = hops(waveTime, rest, ox, oy, k, dist);
+    const textHops = hops(waveTime, rest, ox, oy, k, dist, geo);
     write(textUniforms, textModel, 1, inkProgress * 1.32, textHops);
     if (waveTime !== null) write(shadowUniforms, textModel, 1, inkProgress * 1.32, textHops, 1);
 
@@ -505,7 +511,16 @@ export async function mountHeroPiece(section) {
 
   // The clocks are the CSS animations of the hidden <img>s: the piece's fall and the lettering's ink.
   const clocks = [[image, "home-hero-place", DURATION, null], [brush, "home-hero-ink", INK_DURATION, INK_EASE]];
-  const running = (element, name) => element.getAnimations().find((a) => a.animationName === name && a.playState !== "finished");
+  // The CSS animations are looked up once and kept: getAnimations() brings style up to date, which every frame is too much.
+  const found = new Map();
+  const running = (element, name) => {
+    let animation = found.get(name);
+    if (!animation || animation.playState === "idle") {
+      animation = element.getAnimations().find((a) => a.animationName === name);
+      if (animation) found.set(name, animation);
+    }
+    return animation && animation.playState !== "finished" ? animation : undefined;
+  };
   const waveNow = () => {
     const animation = running(canvas, "home-hero-clock");
     const t = animation ? (Number(animation.currentTime) || 0) - IMPACT : Infinity;
@@ -524,11 +539,14 @@ export async function mountHeroPiece(section) {
   let last = "";
   const tick = () => {
     if (disposed) return;
+    // Reads first (the animations' state flushes style too), then the draw, which writes the landing rings.
     const now = progressNow();
-    const key = [...now, scrollLook()].join();
-    if (key !== last) safeDraw(now);
+    const more = clocks.some(([element, name]) => running(element, name)) || running(canvas, "home-hero-clock");
+    const geo = measure();
+    const key = [...now, geo.look, geo.width, geo.height, geo.rest.x, geo.rest.y, geo.rest.side, geo.bx, geo.by, geo.bw].join();
+    if (key !== last) safeDraw(now, geo);
     last = key;
-    frame = clocks.some(([element, name]) => running(element, name)) || running(canvas, "home-hero-clock") ? requestAnimationFrame(tick) : 0;
+    frame = more ? requestAnimationFrame(tick) : 0;
   };
   const onScroll = () => {
     if (!frame) frame = requestAnimationFrame(tick);
@@ -546,9 +564,9 @@ export async function mountHeroPiece(section) {
     landRings.flat().forEach((ring) => ring.remove());
     device.destroy();
   };
-  const safeDraw = (now) => {
+  const safeDraw = (now, geo) => {
     try {
-      draw(...now);
+      draw(...now, geo || measure());
     } catch {
       teardown();
     }
