@@ -12,11 +12,73 @@
       var root = document.documentElement;
       try { if (window.top !== window.self && window.parent.document.getElementById("site-frame")) root.classList.add("hero-intro-wait"); } catch (error) {}
       try { if (sessionStorage.getItem("hero-intro-done")) { sessionStorage.removeItem("hero-intro-done"); root.classList.add("hero-intro-done"); } } catch (error) {}
+      // A short loading screen on the first view of a visit: the hero waits under it and starts as it lifts. Not when framed, after
+      // the hand-off, with reduced motion, or later in the same visit.
+      if (root.classList.contains("hero-intro-wait") || root.classList.contains("hero-intro-done") || !window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      try { if (sessionStorage.getItem("boot-seen")) return; sessionStorage.setItem("boot-seen", "1"); } catch (error) {}
+      root.classList.add("boot", "hero-intro-wait");
     })();
   </script>
+  <style>
+    /* The loading screen (added by the script after #root): the emblem stamps down, a gold line runs under it, then the screen
+       lifts like a curtain. Everything is CSS so it starts with the first paint. */
+    .boot-screen { position: fixed; z-index: 100; inset: 0; display: grid; place-content: center; justify-items: center; gap: 22px; background: #0b1a2a; animation: boot-lift 380ms cubic-bezier(0.7, 0, 0.3, 1) 700ms both; }
+    .boot-screen img { width: 84px; height: 84px; animation: boot-stamp 300ms cubic-bezier(0.2, 0.8, 0.3, 1.2) both; }
+    .boot-screen i { display: block; width: 112px; height: 2px; background: #bc9865; transform-origin: left; animation: boot-line 480ms cubic-bezier(0.6, 0, 0.3, 1) 140ms both; }
+    .boot-screen.is-skipped { animation-duration: 160ms; animation-delay: 0ms; }
+    @keyframes boot-stamp { from { opacity: 0; transform: scale(1.35) rotate(-6deg); } to { opacity: 1; transform: none; } }
+    @keyframes boot-line { from { transform: scaleX(0); } to { transform: none; } }
+    @keyframes boot-lift { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
+  </style>
 </head>
 <body>
   <div id="root" data-page="home"><!--ssr-outlet--></div>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      if (!root.classList.contains("boot")) return;
+      var emblem = document.querySelector(".home-hero-emblem");
+      var screen = document.createElement("div");
+      screen.className = "boot-screen";
+      screen.setAttribute("aria-hidden", "true");
+      if (emblem) {
+        var mark = document.createElement("img");
+        mark.src = emblem.currentSrc || emblem.src;
+        mark.alt = "";
+        screen.appendChild(mark);
+      }
+      screen.appendChild(document.createElement("i"));
+      document.body.appendChild(screen);
+      var started = false;
+      var events = ["pointerdown", "keydown", "wheel", "touchstart"];
+      // The hero starts as the curtain begins to lift, so the piece falls into view.
+      var startHero = function () {
+        if (started) return;
+        started = true;
+        root.classList.remove("hero-intro-wait");
+      };
+      var finish = function () {
+        startHero();
+        root.classList.remove("boot");
+        screen.remove();
+        events.forEach(function (name) { window.removeEventListener(name, skip, true); });
+      };
+      // Any input lifts it at once.
+      var skip = function () {
+        screen.classList.add("is-skipped");
+        startHero();
+      };
+      events.forEach(function (name) { window.addEventListener(name, skip, { capture: true, passive: true }); });
+      var heroTimer = setTimeout(startHero, 760);
+      screen.addEventListener("animationend", function (event) {
+        if (event.target !== screen) return;
+        clearTimeout(heroTimer);
+        finish();
+      });
+      // In case animationend never comes (a background tab, say).
+      setTimeout(finish, 2500);
+    })();
+  </script>
   <script type="module" src="/src/client.js"></script>
 </body>
 </html>
