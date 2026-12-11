@@ -3,9 +3,12 @@
 // a --bg-depth get the same shift as --depth-shift for a pseudo-element backdrop. Uses the `translate` property, so it adds to the
 // reveal transforms instead of replacing them. Loaded only without reduced motion.
 const MAX_SHIFT = 60;
-// Sections with a --lag fall behind the scroll once their centre has passed the middle of the screen, up to this far, so the
-// section after each one (stacked above it in home-sections.css) slides up over it. Lags shrink down the page, so no gap opens.
-const MAX_LAG = 260;
+// Sections with a --lag are a pile of cards: once a section's centre has passed the middle of the screen it slows to (1 - lag) of
+// the scroll and sinks back a little, while the next section (stacked above it in home-sections.css) is drawn up over it. Lags
+// differ by section; no section may sit higher than the one below it, so no gap ever opens between them. The furthest a section
+// falls behind, as a share of the screen height, and how far it shrinks by then.
+const MAX_LAG = 0.75;
+const SINK = 0.05;
 
 export function mountDepth(roots) {
   const layers = [];
@@ -17,7 +20,18 @@ export function mountDepth(roots) {
       const lag = parseFloat(style.getPropertyValue("--lag"));
       const move = (shift) => { element.style.translate = `0 ${shift}px`; };
       if (depth) layers.push({ element, depth, apply: move });
-      if (lag) layers.push({ element, depth: lag, lag: true, apply: move });
+      if (lag) {
+        element.style.transformOrigin = "50% 0";
+        layers.push({
+          element,
+          depth: lag,
+          lag: true,
+          apply: (shift, sink = 0) => {
+            move(shift);
+            element.style.scale = sink ? String(Math.round((1 - sink) * 1e4) / 1e4) : "";
+          },
+        });
+      }
       if (backdrop) layers.push({ element, depth: backdrop, apply: (shift) => element.style.setProperty("--depth-shift", `${shift}px`) });
     });
   });
@@ -26,26 +40,38 @@ export function mountDepth(roots) {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const phone = window.matchMedia("(max-width: 767px)");
   let centres = [];
+  let heights = [];
   let frame = 0;
 
   // Page positions of the element centres, measured without the shifts.
   const measure = () => {
     layers.forEach((layer) => layer.apply(0));
-    centres = layers.map(({ element }) => {
-      const rect = element.getBoundingClientRect();
-      return rect.top + window.scrollY + rect.height / 2;
-    });
+    const rects = layers.map(({ element }) => element.getBoundingClientRect());
+    centres = rects.map((rect) => rect.top + window.scrollY + rect.height / 2);
+    heights = rects.map((rect) => rect.height);
   };
   const update = () => {
     frame = 0;
     const middle = window.scrollY + window.innerHeight / 2;
     const scale = motion.matches ? 0 : phone.matches ? 0.5 : 1;
-    layers.forEach((layer, index) => {
+    const maxLag = MAX_LAG * window.innerHeight * (scale ? 1 : 0);
+    const shifts = layers.map((layer, index) => {
       const away = centres[index] - middle;
-      const shift = layer.lag
-        ? Math.min(MAX_LAG * scale, Math.max(0, -away) * layer.depth * scale)
+      return layer.lag
+        ? Math.min(maxLag, Math.max(0, -away) * layer.depth * (scale ? 1 : 0))
         : Math.max(-MAX_SHIFT, Math.min(MAX_SHIFT, away * layer.depth * scale));
-      layer.apply(Math.round(shift * 10) / 10);
+    });
+    // Cards in page order, from the bottom up: each card's bottom edge, after it has shrunk from its top by its sink, stays at or
+    // below the top of the card after it.
+    const cards = layers.map((layer, index) => index).filter((index) => layers[index].lag);
+    for (let i = cards.length - 2; i >= 0; i -= 1) {
+      const shrink = maxLag ? (heights[cards[i]] * SINK) / maxLag : 0;
+      shifts[cards[i]] = Math.max(shifts[cards[i]], shifts[cards[i + 1]] / Math.max(0.1, 1 - shrink));
+    }
+    layers.forEach((layer, index) => {
+      const shift = Math.round(shifts[index] * 10) / 10;
+      if (layer.lag) layer.apply(shift, maxLag ? SINK * Math.min(1, shift / maxLag) : 0);
+      else layer.apply(shift);
     });
   };
   const schedule = () => {
