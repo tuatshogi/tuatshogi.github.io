@@ -34,6 +34,7 @@ const snapshot = {
           width: 100,
           height: 50,
           responsive: {},
+          preview: { path: "https://cms.example/api/public/attachments/image-1/preview", width: 80, height: 40, mimeType: "image/webp" },
         },
         {
           id: "expired-image",
@@ -73,6 +74,16 @@ const normalized = normalizeCmsSnapshot(snapshot, { now: Date.parse("2026-08-10T
 assert.deepEqual(normalized.notices.map((notice) => notice.id), ["published"]);
 assert.equal(normalized.notices[0].sortOrder, 0);
 assert.equal(normalized.notices[0].attachments[0].path, "/images/cms.webp");
+assert.deepEqual(normalized.notices[0].attachments[0].preview, { path: "https://cms.example/api/public/attachments/image-1/preview", width: 80, height: 40 });
+assert.equal("preview" in normalized.notices[0].attachments[1], false);
+assert.throws(() => normalizeCmsSnapshot({
+  ...snapshot,
+  notices: [{ ...snapshot.notices[1], attachments: [{ ...snapshot.notices[1].attachments[0], preview: { path: "../x.webp", width: 80, height: 40 } }] }],
+}, { now: Date.parse("2026-08-10T13:11:00Z") }));
+assert.throws(() => normalizeCmsSnapshot({
+  ...snapshot,
+  notices: [{ ...snapshot.notices[1], attachments: [{ ...snapshot.notices[1].attachments[0], preview: { path: "images/p.webp", width: 200, height: 40 } }] }],
+}, { now: Date.parse("2026-08-10T13:11:00Z") }));
 assert.equal(normalized.notices[0].attachments[1].expired, true);
 assert.equal(normalized.notices[0].attachments[1].path, "");
 assert.deepEqual(normalized.records.map((record) => record.year), ["2026年度"]);

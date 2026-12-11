@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!--seo-head-->
   <link rel="preconnect" href="https://mycraft-cms.tuatshogi.workers.dev" crossorigin>
+  <script>
+    // The news list is built from the CMS, so its request starts while the page is still being read rather than once client.js
+    // has loaded; client.js (src/data/cms.js) takes the response over. The same hosts as shouldUseCms, and not for one notice.
+    if ((location.hostname === "tuatshogi.github.io" || new URLSearchParams(location.search).get("cms-preview") === "1") && !new URLSearchParams(location.search).has("id")) {
+      window.__cmsNotices = fetch("https://mycraft-cms.tuatshogi.workers.dev/api/public/notices", {
+        headers: { accept: "application/json" },
+        credentials: "omit",
+        signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(8000) : undefined,
+      }).catch(() => null);
+    }
+  </script>
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
 </head>
 <body>

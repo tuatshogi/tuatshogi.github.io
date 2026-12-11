@@ -78,6 +78,7 @@ test("CMS notices render the news index as the newest notice and a list of older
           width: 1200,
           height: 630,
           responsive: {},
+          preview: { path: "/og-image-preview.webp", width: 800, height: 420, mimeType: "image/webp" },
         },
       ],
     },
@@ -107,7 +108,10 @@ test("CMS notices render the news index as the newest notice and a list of older
   }
   await expect(items.first().getByRole("link", { name: "詳細を見る", exact: true }))
     .toHaveAttribute("href", `/news.html?id=${notices[0].id}`);
-  await expect(items.first().locator('img[alt="CMSの添付画像"]')).toHaveAttribute("src", "/og-image.jpg");
+  const cover = items.first().locator('img[alt="CMSの添付画像"]');
+  await expect(cover).toHaveAttribute("src", "/og-image.jpg");
+  await expect(cover).toHaveAttribute("srcset", "/og-image-preview.webp 800w, /og-image.jpg 1200w");
+  await expect(cover).toHaveAttribute("loading", "eager");
   await expect(items.first()).toContainText("二行目の本文です。");
   await expect(items.first()).not.toContainText("一覧には出ない段落です。");
   await expect(items.nth(1)).not.toContainText("以前の本文です。");

@@ -100,6 +100,17 @@ function attachment(value, noticeIndex, attachmentIndex) {
     }
   }
   const responsive = object(item.responsive ?? {}, `${label}.responsive`);
+  // A smaller WebP copy the CMS keeps next to the original (see mycraft-cms); pages offer both through srcset.
+  let preview;
+  if (item.preview !== undefined && item.preview !== null) {
+    const value = object(item.preview, `${label}.preview`);
+    for (const field of ["width", "height"]) {
+      if (!Number.isInteger(value[field]) || value[field] < 1 || value[field] > item[field]) {
+        throw new Error(`${label}.preview.${field}: is invalid`);
+      }
+    }
+    preview = { path: assetUrl(value.path, `${label}.preview.path`), width: value.width, height: value.height };
+  }
   return {
     id: item.id,
     path: assetUrl(item.path, `${label}.path`),
@@ -115,6 +126,7 @@ function attachment(value, noticeIndex, attachmentIndex) {
         return [format, assetUrl(path, `${label}.responsive.${format}`)];
       }),
     ),
+    ...(preview ? { preview } : {}),
   };
 }
 
@@ -205,10 +217,15 @@ export function normalizeCmsSnapshot(value, { now = Date.now() } = {}) {
 
 async function fetchCmsJson(path, { fetchImpl = globalThis.fetch, timeoutMs = 8000 } = {}) {
   if (typeof fetchImpl !== "function") throw new Error("CMS fetch is unavailable");
+  // The news page starts its notice list request from an inline script in its <head>; that response is used once, if it came.
+  const early = path === cmsNoticesUrl ? globalThis.__cmsNotices : undefined;
+  if (early) delete globalThis.__cmsNotices;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetchImpl(path, {
+    // The early request gets the same time limit (where AbortSignal.timeout is missing it has none of its own).
+    const earlyResponse = early ? await Promise.race([early, new Promise((resolve) => { setTimeout(() => resolve(null), timeoutMs); })]) : null;
+    const response = earlyResponse || await fetchImpl(path, {
       method: "GET",
       headers: { accept: "application/json" },
       credentials: "omit",

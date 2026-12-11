@@ -244,6 +244,14 @@ if (homeNewsSection) {
   }
 }
 
+// A CMS image with a smaller WebP copy offers both by width, so a phone downloads the small one. Set before src.
+const offerPreview = (img, image, sizes) => {
+  const { preview } = image;
+  if (!preview || /[\s,]/.test(preview.path + image.path)) return;
+  img.sizes = sizes;
+  img.srcset = `${preview.path} ${preview.width}w, ${image.path} ${image.width}w`;
+};
+
 const rootElement = document.getElementById("root");
 
 if (rootElement) {
@@ -398,6 +406,7 @@ if (rootElement) {
       img.loading = onTop ? "eager" : "lazy";
       if (onTop) img.fetchPriority = "high";
       img.decoding = "async";
+      offerPreview(img, image, "(min-width: 1100px) 433px, (min-width: 768px) 40vw, calc(100vw - 42px)");
       img.src = image.path;
       img.alt = image.alt;
       img.width = image.width;
@@ -556,6 +565,7 @@ if (rootElement) {
         }
         const figure = element("figure", "editorial-figure");
         const image = element("img");
+        offerPreview(image, attachment, "(min-width: 1100px) 892px, calc(100vw - 120px)");
         image.src = attachment.path;
         image.alt = attachment.alt;
         image.width = attachment.width;
