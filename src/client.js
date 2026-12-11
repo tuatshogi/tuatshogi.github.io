@@ -696,22 +696,23 @@ const afterLoad = (task, delay = 0) => {
 };
 
 // Shippori Mincho joins after the first paint: the text shows in the fallback serif until it arrives (its Japanese is full-width,
-// so nothing moves), and <html> gets .fonts-loaded once both weights are in. The extra wait keeps these 140 kB clear of the
-// largest paint, which can land just after the load event.
+// so nothing moves), and <html> gets .fonts-loaded once both weights are in. It waits until the hero's opening has played (and so
+// stays clear of the largest paint), and both weights go in together, so the page is laid out again once rather than mid-animation.
 afterLoad(() => {
   const done = () => document.documentElement.classList.add("fonts-loaded");
   if (!("fonts" in document) || typeof FontFace !== "function") return done();
   const faces = [[minchoRegular, "400"], [mincho700, "700"]].map(([url, weight]) => {
     try {
-      const face = new FontFace("Shippori Mincho", `url("${url}") format("woff2")`, { weight, style: "normal", display: "swap" });
-      document.fonts.add(face);
-      return face.load();
+      return new FontFace("Shippori Mincho", `url("${url}") format("woff2")`, { weight, style: "normal", display: "swap" }).load();
     } catch (error) {
       return Promise.reject(error);
     }
   });
-  Promise.allSettled(faces).then(done);
-}, 1500);
+  Promise.allSettled(faces).then((results) => {
+    results.forEach((result) => { if (result.status === "fulfilled") document.fonts.add(result.value); });
+    done();
+  });
+}, 3000);
 
 // Draw the hero piece as a solid 3D piece where WebGPU is available; the module loads only then. It follows the CSS animation
 // clocks, so it picks the intro up wherever it has got to.

@@ -9,6 +9,19 @@ const MAX_SHIFT = 60;
 // falls behind, as a share of the screen height, and how far it shrinks by then.
 const MAX_LAG = 0.75;
 const SINK = 0.05;
+// A card eases into its lag and out again along a smootherstep, so its speed never jumps; its steepest point slows it by its lag.
+const EASE_SPAN = 1.875;
+const smootherstep = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (t * 6 - 15) + 10));
+// A smooth maximum (never below the larger value, so still no gap), so a card pushed by the one below does not lurch. The blend
+// narrows to nothing as the push does, so cards at rest stay exactly in place.
+const SOFT = 24;
+const softMax = (a, b) => {
+  const k = Math.min(SOFT, Math.max(0, b));
+  const d = b - a;
+  if (d <= -k) return a;
+  if (d >= k) return b;
+  return a + ((d + k) * (d + k)) / (4 * k);
+};
 
 export function mountDepth(roots) {
   const layers = [];
@@ -22,6 +35,7 @@ export function mountDepth(roots) {
       if (depth) layers.push({ element, depth, apply: move });
       if (lag) {
         element.style.transformOrigin = "50% 0";
+        element.style.willChange = "translate, scale";
         layers.push({
           element,
           depth: lag,
@@ -42,6 +56,11 @@ export function mountDepth(roots) {
   let centres = [];
   let heights = [];
   let frame = 0;
+  // The screen height. On touch screens it is taken again only when the width changes, so a phone's address bar coming and going
+  // does not make the cards jump; elsewhere (a window resized, DevTools docked) it follows the window.
+  const touch = window.matchMedia("(pointer: coarse)");
+  let viewHeight = window.innerHeight;
+  let viewWidth = window.innerWidth;
 
   // Page positions of the element centres, measured without the shifts.
   const measure = () => {
@@ -52,21 +71,22 @@ export function mountDepth(roots) {
   };
   const update = () => {
     frame = 0;
-    const middle = window.scrollY + window.innerHeight / 2;
+    const middle = window.scrollY + viewHeight / 2;
     const scale = motion.matches ? 0 : phone.matches ? 0.5 : 1;
-    const maxLag = MAX_LAG * window.innerHeight * (scale ? 1 : 0);
+    const maxLag = MAX_LAG * viewHeight * (scale ? 1 : 0);
     const shifts = layers.map((layer, index) => {
       const away = centres[index] - middle;
-      return layer.lag
-        ? Math.min(maxLag, Math.max(0, -away) * layer.depth * (scale ? 1 : 0))
-        : Math.max(-MAX_SHIFT, Math.min(MAX_SHIFT, away * layer.depth * scale));
+      if (layer.lag) return maxLag ? maxLag * smootherstep((-away * layer.depth) / (maxLag * EASE_SPAN)) : 0;
+      // The plain layers ease into their limit too, instead of stopping dead.
+      const limit = MAX_SHIFT * (scale ? 1 : 0);
+      return limit ? limit * Math.tanh((away * layer.depth * scale) / limit) : 0;
     });
     // Cards in page order, from the bottom up: each card's bottom edge, after it has shrunk from its top by its sink, stays at or
     // below the top of the card after it.
     const cards = layers.map((layer, index) => index).filter((index) => layers[index].lag);
     for (let i = cards.length - 2; i >= 0; i -= 1) {
       const shrink = maxLag ? (heights[cards[i]] * SINK) / maxLag : 0;
-      shifts[cards[i]] = Math.max(shifts[cards[i]], shifts[cards[i + 1]] / Math.max(0.1, 1 - shrink));
+      shifts[cards[i]] = softMax(shifts[cards[i]], shifts[cards[i + 1]] / Math.max(0.1, 1 - shrink));
     }
     layers.forEach((layer, index) => {
       const shift = Math.round(shifts[index] * 10) / 10;
@@ -78,6 +98,10 @@ export function mountDepth(roots) {
     if (!frame) frame = requestAnimationFrame(update);
   };
   const remeasure = () => {
+    if (window.innerWidth !== viewWidth || !touch.matches) {
+      viewWidth = window.innerWidth;
+      viewHeight = window.innerHeight;
+    }
     measure();
     update();
   };
@@ -85,6 +109,7 @@ export function mountDepth(roots) {
   remeasure();
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("load", remeasure);
+  window.addEventListener("resize", remeasure, { passive: true });
   new ResizeObserver(remeasure).observe(document.body);
   motion.addEventListener("change", schedule);
   phone.addEventListener("change", remeasure);

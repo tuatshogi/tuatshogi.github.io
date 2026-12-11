@@ -328,12 +328,13 @@
 
 /* The shadow of the piece in its landed shape: while the piece is high it is large, soft, faint and set further off; it gathers into
    the outline, darkest at the impact, then stays as a light contact shadow. Timed to home-hero-place. The blur sits on the outer
-   element so the outline cut by clip-path on ::before is softened, not cut off. */
+   element so the outline cut by clip-path on ::before is softened, not cut off. The blur itself never animates (that repaints every
+   frame): a soft copy fades out as the sharp one fades in. */
 .home-hero-shadow {
   position: absolute;
   inset: 0;
   opacity: 0.24;
-  filter: blur(5px);
+  filter: blur(4px);
   pointer-events: none;
   transform-origin: 50% 55%;
   transform: translate(2%, 2.5%) rotate(-15deg);
@@ -347,14 +348,28 @@
   content: "";
 }
 
-@keyframes home-hero-shadow {
-  0% { opacity: 0; filter: blur(30px); transform: translate(9%, 11%) rotate(-15deg) scale(1.35); }
-  14% { opacity: 0.12; filter: blur(24px); animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.55); }
-  60% { opacity: 0.5; filter: blur(2px); transform: translate(2%, 2.5%) rotate(-15deg) scale(1); animation-timing-function: ease-out; }
-  100% { opacity: 0.24; filter: blur(5px); transform: translate(2%, 2.5%) rotate(-15deg) scale(1); }
+.home-hero-shadow--soft {
+  opacity: 0;
+  filter: blur(26px);
+  animation-name: home-hero-shadow-soft;
 }
 
-/* Shockwave from the impact: a thick ring that bursts outward and thins as it goes, behind the piece. */
+@keyframes home-hero-shadow {
+  0% { opacity: 0; transform: translate(9%, 11%) rotate(-15deg) scale(1.35); }
+  14% { opacity: 0; animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.55); }
+  60% { opacity: 0.5; transform: translate(2%, 2.5%) rotate(-15deg) scale(1); animation-timing-function: ease-out; }
+  100% { opacity: 0.24; transform: translate(2%, 2.5%) rotate(-15deg) scale(1); }
+}
+
+@keyframes home-hero-shadow-soft {
+  0% { opacity: 0; transform: translate(9%, 11%) rotate(-15deg) scale(1.35); }
+  14% { opacity: 0.12; animation-timing-function: cubic-bezier(0.6, 0, 0.95, 0.55); }
+  60% { opacity: 0; transform: translate(2%, 2.5%) rotate(-15deg) scale(1); }
+  100% { opacity: 0; transform: translate(2%, 2.5%) rotate(-15deg) scale(1); }
+}
+
+/* Shockwave from the impact: a thick ring that bursts outward and thins as it goes, behind the piece. Transform and opacity only, so
+   it is not laid out or repainted each frame: the thinning is a thick ring (::before) fading into a thin one (::after). */
 .home-hero-shock {
   position: absolute;
   z-index: -1;
@@ -362,17 +377,36 @@
   left: 40%;
   width: 80%;
   aspect-ratio: 1;
-  border: 14px solid rgb(11 26 42 / 55%);
-  border-radius: 50%;
   opacity: 0;
   pointer-events: none;
   translate: -50% -50%;
   animation: home-hero-shock 700ms cubic-bezier(0.1, 0.7, 0.3, 1) 660ms both;
 }
+.home-hero-shock::before,
+.home-hero-shock::after {
+  position: absolute;
+  inset: 0;
+  border: 16px solid rgb(11 26 42 / 55%);
+  border-radius: 50%;
+  content: "";
+  animation: home-hero-shock-thick 700ms linear 660ms both;
+}
+.home-hero-shock::after {
+  border-width: 1.5px;
+  animation-name: home-hero-shock-thin;
+}
 
 @keyframes home-hero-shock {
-  0% { opacity: 0.9; border-width: 18px; transform: scale(0.55); }
-  100% { opacity: 0; border-width: 1px; transform: scale(2.8); }
+  0% { opacity: 0.9; transform: scale(0.55); }
+  100% { opacity: 0; transform: scale(2.8); }
+}
+@keyframes home-hero-shock-thick {
+  0% { opacity: 1; }
+  40%, 100% { opacity: 0; }
+}
+@keyframes home-hero-shock-thin {
+  0% { opacity: 0; }
+  40%, 100% { opacity: 1; }
 }
 
 /* The whole hero jolts for a moment at the impact. */
@@ -480,24 +514,41 @@
 
 /* 東京農工大学 over 将棋部 in 行書 (衡山毛筆フォント行書, outlined to SVG; the first line at half size), read left to right.
    It stands in for the h1, which stays in the page for screen readers and search. */
-.home-hero-brush {
+/* The reveal runs on the compositor: the clip slides in from the left while the lettering slides the other way inside it, so the
+   lettering stays put and the clip's edge sweeps across it. */
+.home-hero-ink-clip {
   display: block;
   width: 100%;
   max-width: 620px;
-  height: auto;
   margin-left: -1.5%;
+  overflow: hidden;
+  animation: home-hero-ink-clip var(--hero-intro) both;
+}
+
+.home-hero-brush {
+  display: block;
+  width: 100%;
+  height: auto;
   animation: home-hero-ink var(--hero-intro) both;
 }
 
+@keyframes home-hero-ink-clip {
+  0% { transform: translateX(-100%); }
+  100% { transform: none; }
+}
+
 @keyframes home-hero-ink {
-  0% { opacity: 0; clip-path: inset(0 100% 0 0); }
-  100% { opacity: 1; clip-path: inset(0 0 0 0); }
+  0% { opacity: 0; transform: translateX(100%); }
+  100% { opacity: 1; transform: none; }
 }
 
 /* Set from the page head when the opening page (hero-intro-preview.html) frames or hands off to this page. */
-.hero-intro-wait :is(.home-hero-panel, .home-hero-layout, .home-hero-piece3d, .home-hero-brush, .home-hero-emblem, .home-hero-ripple, .home-hero-shock, .home-hero-drop, .home-hero-shadow, .home-hero-name, .home-hero-copy > div) { animation-play-state: paused; }
-.hero-intro-done :is(.home-hero-panel, .home-hero-layout, .home-hero-piece3d, .home-hero-brush, .home-hero-emblem, .home-hero-shadow, .home-hero-name, .home-hero-copy > div) { animation: none; }
+.hero-intro-wait :is(.home-hero-panel, .home-hero-layout, .home-hero-piece3d, .home-hero-brush, .home-hero-ink-clip, .home-hero-emblem, .home-hero-ripple, .home-hero-shock, .home-hero-drop, .home-hero-shadow, .home-hero-name, .home-hero-copy > div) { animation-play-state: paused; }
+.hero-intro-wait .home-hero-shock::before,
+.hero-intro-wait .home-hero-shock::after { animation-play-state: paused; }
+.hero-intro-done :is(.home-hero-panel, .home-hero-layout, .home-hero-piece3d, .home-hero-brush, .home-hero-ink-clip, .home-hero-emblem, .home-hero-shadow, .home-hero-name, .home-hero-copy > div) { animation: none; }
 .hero-intro-done .home-hero-emblem { transform: rotate(-15deg); }
+.hero-intro-done .home-hero-shadow--soft { display: none; }
 .hero-intro-done :is(.home-hero-ripple, .home-hero-shock, .home-hero-drop) { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -505,11 +556,13 @@
   .home-hero-layout,
   .home-hero-piece3d,
   .home-hero-brush,
+  .home-hero-ink-clip,
   .home-hero-emblem,
   .home-hero-shadow,
   .home-hero-name,
   .home-hero-copy > div { animation: none; }
   .home-hero-emblem { transform: rotate(-15deg); }
+  .home-hero-shadow--soft { display: none; }
   .home-hero-ripple,
   .home-hero-shock,
   .home-hero-drop { display: none; }
