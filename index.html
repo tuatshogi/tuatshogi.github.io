@@ -50,7 +50,7 @@
     @keyframes boot-line { from { transform: scaleX(0); } to { transform: none; } }
     @keyframes boot-lift { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
   </style>
-  <script type="module" crossorigin src="./assets/client-DtyEUiOJ.js"></script>
+  <script type="module" crossorigin src="./assets/client-Cth-_m08.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/client-DV3R6KMf.css">
 </head>
 <body>
@@ -91,14 +91,16 @@
         startHero();
       };
       events.forEach(function (name) { window.addEventListener(name, skip, { capture: true, passive: true }); });
-      var heroTimer = setTimeout(startHero, 760);
-      screen.addEventListener("animationend", function (event) {
-        if (event.target !== screen) return;
-        clearTimeout(heroTimer);
-        finish();
+      // Timed by the screen's own animations, which start with its first frame, so a phone slow to paint still sees all of it:
+      // the hero starts when the lift begins, and the screen goes when the lift ends.
+      screen.addEventListener("animationstart", function (event) {
+        if (event.target === screen && event.animationName === "boot-lift") startHero();
       });
-      // In case animationend never comes (a background tab, say).
-      setTimeout(finish, 2500);
+      screen.addEventListener("animationend", function (event) {
+        if (event.target === screen && event.animationName === "boot-lift") finish();
+      });
+      // In case the animations never run (a background tab, say): counted from the first frame.
+      requestAnimationFrame(function () { setTimeout(finish, 2500); });
     })();
   </script>
 </body>
