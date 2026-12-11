@@ -1,4 +1,5 @@
 import glyphsUrl from "./assets/hero-glyphs.bin?url";
+import { decodeGlyphs } from "./hero-glyphs-decode.js";
 
 // The hero piece and lettering as 3D models drawn with WebGPU: the piece is a pentagon block, thicker at the base like a real piece,
 // with the emblem painted on its top face and 農工 standing up from it; 東京農工大学 / 将棋部 are extruded brush glyphs on the board,
@@ -201,58 +202,11 @@ function modelMatrix(tx, ty, tz, turn, tiltX, tiltY, k, squash) {
   ]);
 }
 
-// hero-glyphs.bin: 4 u32 counts (lettering vertices, indices, piece-letter vertices, indices), vertices of 24 bytes
-// (f32 xyz, snorm8 normal + kind, f32 delay, f32 unused), then u32 indices. Expanded here to the 36-byte layout of buildPiece.
+// hero-glyphs.bin is packed small (layout in scripts/pack-hero-glyphs.mjs) and expanded here to the 36-byte layout of buildPiece.
 async function loadGlyphs() {
-  const data = await (await fetch(glyphsUrl)).arrayBuffer();
-  const [textVerts, textIdx, pieceVerts, pieceIdx] = new Uint32Array(data, 0, 4);
-  const view = new DataView(data);
-  // Each character has its own appear delay, so the delay tells the characters apart: uv.y gets the character's index, and the
-  // centre of its bounds (in glyph units) is where it leans from when it hops.
-  const expand = (first, count) => {
-    const out = new Float32Array(count * 9);
-    const delays = [];
-    const bounds = [];
-    // Plain loops with no arrays made per vertex: this runs over tens of thousands of vertices while the intro plays.
-    let lastDelay = NaN;
-    let c = -1;
-    for (let i = 0, o = 0; i < count; i += 1, o += 9) {
-      const at = 16 + (first + i) * 24;
-      const x = view.getFloat32(at, true);
-      const y = view.getFloat32(at + 4, true);
-      const delay = view.getFloat32(at + 16, true);
-      if (delay !== lastDelay) {
-        c = delays.indexOf(delay);
-        if (c < 0) {
-          c = delays.push(delay) - 1;
-          bounds.push([x, y, x, y]);
-        }
-        lastDelay = delay;
-      }
-      const b = bounds[c];
-      if (x < b[0]) b[0] = x;
-      if (y < b[1]) b[1] = y;
-      if (x > b[2]) b[2] = x;
-      if (y > b[3]) b[3] = y;
-      out[o] = x;
-      out[o + 1] = y;
-      out[o + 2] = view.getFloat32(at + 8, true);
-      out[o + 3] = view.getInt8(at + 12) / 127;
-      out[o + 4] = view.getInt8(at + 13) / 127;
-      out[o + 5] = view.getInt8(at + 14) / 127;
-      out[o + 6] = delay;
-      out[o + 7] = c;
-      out[o + 8] = 2;
-    }
-    out.centres = bounds.map(([x0, y0, x1, y1]) => [(x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0), (x1 - x0) * (y1 - y0)]);
-    return out;
-  };
-  const textVertices = expand(0, textVerts);
-  const indexStart = 16 + (textVerts + pieceVerts) * 24;
-  return {
-    text: { vertices: textVertices, centres: textVertices.centres.slice(0, CHARS), indices: new Uint32Array(data.slice(indexStart, indexStart + textIdx * 4)) },
-    piece: { vertices: expand(textVerts, pieceVerts), indices: new Uint32Array(data.slice(indexStart + textIdx * 4, indexStart + (textIdx + pieceIdx) * 4)) },
-  };
+  const glyphs = decodeGlyphs(await (await fetch(glyphsUrl)).arrayBuffer());
+  glyphs.text.centres = glyphs.text.centres.slice(0, CHARS);
+  return glyphs;
 }
 
 // Hands the main thread back between the heavy steps of setting up, so the intro keeps its frames.
