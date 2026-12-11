@@ -213,18 +213,36 @@ async function loadGlyphs() {
     const out = new Float32Array(count * 9);
     const delays = [];
     const bounds = [];
-    for (let i = 0; i < count; i += 1) {
+    // Plain loops with no arrays made per vertex: this runs over tens of thousands of vertices while the intro plays.
+    let lastDelay = NaN;
+    let c = -1;
+    for (let i = 0, o = 0; i < count; i += 1, o += 9) {
       const at = 16 + (first + i) * 24;
-      const n = [0, 1, 2].map((j) => view.getInt8(at + 12 + j) / 127);
-      const [x, y, z, delay] = [0, 4, 8, 16].map((o) => view.getFloat32(at + o, true));
-      let c = delays.indexOf(delay);
-      if (c < 0) {
-        c = delays.push(delay) - 1;
-        bounds.push([x, y, x, y]);
+      const x = view.getFloat32(at, true);
+      const y = view.getFloat32(at + 4, true);
+      const delay = view.getFloat32(at + 16, true);
+      if (delay !== lastDelay) {
+        c = delays.indexOf(delay);
+        if (c < 0) {
+          c = delays.push(delay) - 1;
+          bounds.push([x, y, x, y]);
+        }
+        lastDelay = delay;
       }
       const b = bounds[c];
-      bounds[c] = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)];
-      out.set([x, y, z, ...n, delay, c, 2], i * 9);
+      if (x < b[0]) b[0] = x;
+      if (y < b[1]) b[1] = y;
+      if (x > b[2]) b[2] = x;
+      if (y > b[3]) b[3] = y;
+      out[o] = x;
+      out[o + 1] = y;
+      out[o + 2] = view.getFloat32(at + 8, true);
+      out[o + 3] = view.getInt8(at + 12) / 127;
+      out[o + 4] = view.getInt8(at + 13) / 127;
+      out[o + 5] = view.getInt8(at + 14) / 127;
+      out[o + 6] = delay;
+      out[o + 7] = c;
+      out[o + 8] = 2;
     }
     out.centres = bounds.map(([x0, y0, x1, y1]) => [(x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0), (x1 - x0) * (y1 - y0)]);
     return out;
@@ -237,6 +255,9 @@ async function loadGlyphs() {
   };
 }
 
+// Hands the main thread back between the heavy steps of setting up, so the intro keeps its frames.
+const breathe = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 export async function mountHeroPiece(section) {
   const stage = section.querySelector(".home-hero-stage");
   const image = stage?.querySelector(".home-hero-emblem");
@@ -244,13 +265,15 @@ export async function mountHeroPiece(section) {
   const adapter = image && brush && (await navigator.gpu.requestAdapter());
   if (!adapter) return;
   const glyphs = await loadGlyphs();
+  await breathe();
   const device = await adapter.requestDevice();
   const format = navigator.gpu.getPreferredCanvasFormat();
 
   await image.decode().catch(() => {});
   // Without the emblem there is nothing to texture the piece with; keep the <img>.
   if (!image.naturalWidth) return;
-  const texSize = 2048;
+  // The emblem is 512px; 1024 keeps it crisp when filtered and is a quarter of the work of 2048.
+  const texSize = 1024;
   const paint = document.createElement("canvas");
   paint.width = paint.height = texSize;
   const paint2d = paint.getContext("2d");
@@ -264,6 +287,7 @@ export async function mountHeroPiece(section) {
     usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
   });
   device.queue.copyExternalImageToTexture({ source: paint }, { texture }, [texSize, texSize]);
+  await breathe();
 
   const upload = (array, usage) => {
     const buffer = device.createBuffer({ size: array.byteLength, usage: usage | GPUBufferUsage.COPY_DST });
@@ -279,7 +303,8 @@ export async function mountHeroPiece(section) {
   const pieceUniforms = device.createBuffer({ size: UNIFORM_SIZE, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const textUniforms = device.createBuffer({ size: UNIFORM_SIZE, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const module = device.createShaderModule({ code: SHADER });
-  const pipelineFor = (shadow) => device.createRenderPipeline({
+  // Compiled off the main thread, so the shaders do not freeze the intro.
+  const pipelineFor = (shadow) => device.createRenderPipelineAsync({
     layout: "auto",
     vertex: {
       module,
@@ -306,8 +331,7 @@ export async function mountHeroPiece(section) {
     depthStencil: { format: "depth24plus", depthWriteEnabled: !shadow, depthCompare: "less" },
     multisample: { count: 4 },
   });
-  const pipeline = pipelineFor(false);
-  const shadowPipeline = pipelineFor(true);
+  const [pipeline, shadowPipeline] = await Promise.all([pipelineFor(false), pipelineFor(true)]);
   const sampler = device.createSampler({ magFilter: "linear", minFilter: "linear" });
   const bindGroupFor = (buffer, owner = pipeline) => device.createBindGroup({
     layout: owner.getBindGroupLayout(0),
@@ -324,6 +348,8 @@ export async function mountHeroPiece(section) {
 
   const canvas = document.createElement("canvas");
   canvas.className = "home-hero-piece3d";
+  // Hidden until its first frame is done on the GPU, so the swap from the <img>s never shows a stall or an empty frame.
+  canvas.style.visibility = "hidden";
   canvas.setAttribute("aria-hidden", "true");
   const context = canvas.getContext("webgpu");
   context.configure({ device, format, alphaMode: "premultiplied" });
@@ -339,6 +365,8 @@ export async function mountHeroPiece(section) {
   const landRings = drops ? glyphs.text.centres.map(() => LANDING_SIZES.map(() => {
     const ring = document.createElement("span");
     ring.className = "home-hero-drop home-hero-land";
+    ring.style.left = "0";
+    ring.style.top = "0";
     drops.append(ring);
     return ring;
   })) : [];
@@ -347,7 +375,9 @@ export async function mountHeroPiece(section) {
   let targets = null;
   const layout = () => {
     const max = device.limits.maxTextureDimension2D;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2, max / Math.max(1, section.clientWidth), max / Math.max(1, section.clientHeight));
+    // Phones draw at up to 1.5x: the 4x multisampling hides the difference, and a full-height hero at 3x is a lot of pixels.
+    const cap = window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2;
+    const ratio = Math.min(window.devicePixelRatio || 1, cap, max / Math.max(1, section.clientWidth), max / Math.max(1, section.clientHeight));
     const width = Math.max(1, Math.round(section.clientWidth * ratio));
     const height = Math.max(1, Math.round(section.clientHeight * ratio));
     if (width !== size[0] || height !== size[1] || !targets) {
@@ -426,14 +456,14 @@ export async function mountHeroPiece(section) {
       landRings[index]?.forEach((ring, landing) => {
         const p = time === null ? -1 : ((t - landings[landing]) * hop) / LANDING_RIPPLE;
         if (p < 0 || p >= 1) {
-          ring.style.opacity = "0";
+          if (ring.style.opacity !== "0") ring.style.opacity = "0";
           return;
         }
         const eased = 1 - (1 - p) ** 3;
-        ring.style.left = `${x}px`;
-        ring.style.top = `${y}px`;
-        ring.style.width = `${size * k * LANDING_SIZES[landing]}px`;
-        ring.style.transform = `scale(${0.25 + 0.75 * eased})`;
+        // Placed by transform, and sized only when the size changes, so a frame never needs layout.
+        const width = `${Math.round(size * k * LANDING_SIZES[landing] * 10) / 10}px`;
+        if (ring.style.width !== width) ring.style.width = width;
+        ring.style.transform = `translate(${x}px, ${y}px) scale(${0.25 + 0.75 * eased})`;
         ring.style.opacity = String(Math.min(1, p * 8) * (1 - p));
       });
     });
@@ -573,8 +603,10 @@ export async function mountHeroPiece(section) {
   device.lost.then(teardown);
 
   tick();
+  await device.queue.onSubmittedWorkDone().catch(() => {});
   if (disposed) return;
   window.addEventListener("scroll", onScroll, { passive: true });
+  canvas.style.visibility = "";
   section.classList.add("hero-webgpu");
   resize.observe(section);
 }

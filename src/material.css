@@ -387,12 +387,12 @@ a.m3-card:focus-visible { outline: 3px solid var(--m3-primary); outline-offset: 
 .home-news-section .home-news-more-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; box-shadow: none; }
 /*
  * Square corners site-wide: every component except buttons drops its rounding. Buttons (and their
- * state layers), the ripple circle, the hero's ink specks, the mobile menu island and the stacked home sections keep their shapes. !important because
+ * state layers), the ripple circle, the hero's ink specks and shockwave rings, the mobile menu island and the stacked home sections keep their shapes. !important because
  * the radii come from many places, including Tailwind utilities in the markup.
  */
 body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action, .m3-ripple, .home-hero-speck, .m3-menu-island, .home-hero-ripple, .home-hero-shock, .home-hero-drop, .join-section, .activity-section, .visit-flow-section, .home-news-section),
-body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action, .home-hero-drop)::before,
-body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action, .home-hero-drop)::after {
+body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action, .home-hero-drop, .home-hero-shock)::before,
+body *:not(.m3-btn, .m3-icon-btn, .m3-nav-link, .home-editorial-link, .visit-flow-contact, .editorial-button, .editorial-back-link, .editorial-notice-feature__action, .home-hero-drop, .home-hero-shock)::after {
   border-radius: 0 !important;
 }
 .home-editorial .home-news-slide > a.m3-card:hover { box-shadow: var(--m3-elevation-1); }

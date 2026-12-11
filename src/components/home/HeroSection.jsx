@@ -44,6 +44,7 @@ export default function HeroSection() {
           <span className="home-hero-ripple" />
           <span className="home-hero-ripple" />
           <span className="home-hero-shock" />
+          <span className="home-hero-shadow home-hero-shadow--soft" />
           <span className="home-hero-shadow" />
           {/* <picture> keeps React from preloading the image; it is display: contents so the layout is unchanged. */}
           <picture className="contents">
@@ -59,7 +60,8 @@ export default function HeroSection() {
       </div>
       <div className="home-hero-layout relative z-10 mx-auto flex w-full max-w-[1200px] flex-1 items-start px-4 py-10 md:items-center md:px-6 md:py-16 lg:px-8">
         <div className="home-hero-copy w-full">
-          <picture className="contents">
+          {/* The clip that reveals the lettering from the left, moved by transform so the drawing is never repainted. */}
+          <picture className="home-hero-ink-clip">
             <img
               src={shogibuBrush}
               alt=""
