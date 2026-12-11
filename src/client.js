@@ -392,9 +392,9 @@ if (rootElement) {
         picture.append(source);
       }
       const img = element("img");
-      // Set loading before src. On the news page the newest notice's picture sits at the top of the screen and is its largest
+      // Set loading before src. On the news list the newest notice's picture sits at the top of the screen and is its largest
       // paint, so it loads at once and first; elsewhere it is lazy, as the prerendered markup is.
-      const onTop = rootElement.dataset.page === "news";
+      const onTop = rootElement.dataset.page === "news" && !requestedNoticeId;
       img.loading = onTop ? "eager" : "lazy";
       if (onTop) img.fetchPriority = "high";
       img.decoding = "async";
