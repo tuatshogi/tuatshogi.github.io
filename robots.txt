@@ -34,7 +34,18 @@ User-agent: curl
 User-agent: wget
 Disallow: /
 
-User-agent: *
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: DuckDuckBot
+User-agent: Applebot
+User-agent: Twitterbot
+User-agent: facebookexternalhit
+User-agent: Discordbot
+User-agent: Slackbot
+User-agent: Slackbot-LinkExpanding
 Allow: /
+
+User-agent: *
+Disallow: /
 
 Sitemap: https://tuatshogi.github.io/sitemap.xml

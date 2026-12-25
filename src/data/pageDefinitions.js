@@ -91,7 +91,6 @@ export const organizationStructuredData = {
   description: pageDefinitions.home.description,
   url: `${siteOrigin}/`,
   logo: `${siteOrigin}/organization-logo.png`,
-  email: "tuatshogi@gmail.com",
   sameAs: ["https://x.com/tuatshogiclub"],
   parentOrganization: {
     "@type": "CollegeOrUniversity",

@@ -12,6 +12,8 @@ for (const pageDefinition of pages) {
     );
     await expect(page.locator("main")).toBeVisible();
     await expect(page.locator('nav[aria-label="メインナビゲーション"]')).toBeVisible();
+    await expect(page.locator("[data-contact-reveal]")).toBeHidden();
+    await expect(page.getByText("公式XのDMからご連絡ください。")).toBeVisible();
 
     await context.close();
   });

@@ -746,3 +746,18 @@ if (depthRoots.length && !reducedMotionQuery.matches) afterLoad(() => {
     .then(({ mountDepth }) => mountDepth(depthRoots))
     .catch(() => {});
 });
+
+// The footer button gives way to the contact address, or to the note after it when the address cannot be shown.
+const contactButton = document.querySelector("[data-contact-reveal]");
+contactButton?.addEventListener("click", async (event) => {
+  let shown = contactButton.nextElementSibling;
+  try {
+    const { openContactLink } = await import("./contact-reveal.js");
+    shown = await openContactLink(event);
+  } catch {
+    shown.hidden = false;
+  }
+  const focused = document.activeElement === contactButton;
+  contactButton.replaceWith(shown);
+  if (focused) shown.focus();
+}, { once: true });

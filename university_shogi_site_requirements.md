@@ -201,7 +201,7 @@
 - Xリンク
   - `https://x.com/tuatshogiclub`
 - 連絡先
-  - `tuatshogi@gmail.com`
+  - メールアドレス（平文では書かない）
 - コピーライト
   - `© 東京農工大学将棋部`
 

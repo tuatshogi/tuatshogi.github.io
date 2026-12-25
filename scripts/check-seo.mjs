@@ -93,10 +93,18 @@ assert.equal((sitemap.match(/<loc>/g) || []).length, pageDefinitionList.length);
 assert(!sitemap.includes("top.html"));
 
 const robots = await readFile(resolve(projectRoot, "robots.txt"), "utf8");
-for (const bot of ["GPTBot", "ClaudeBot", "CCBot", "Bytespider", "Google-Extended", "Scrapy", "curl"]) {
-  assert(robots.includes(`User-agent: ${bot}`), `robots.txt: missing ${bot}`);
+// Read as simple crawlers do: the first group that holds a part of the bot's own name counts, and "*" holds for every bot.
+const robotsGroups = robots.split("\n\n").map((group) => ({
+  names: [...group.matchAll(/^User-agent: (.+)$/gm)].map(([, name]) => name.toLowerCase()),
+  rule: group.match(/^(Allow|Disallow): \/$/m)?.[1],
+}));
+const robotsRule = (bot) => robotsGroups.find(({ names }) => names.some((name) => name === "*" || bot.toLowerCase().includes(name)))?.rule;
+for (const bot of ["Googlebot", "Googlebot-Image", "Bingbot", "Twitterbot", "facebookexternalhit"]) {
+  assert.equal(robotsRule(bot), "Allow", `robots.txt: ${bot} must stay allowed`);
 }
-assert(robots.includes("Disallow: /\n\nUser-agent: *\nAllow: /"));
+for (const bot of ["GPTBot", "ClaudeBot", "CCBot", "Bytespider", "Google-Extended", "Applebot-Extended", "Scrapy", "curl", "UnknownBot"]) {
+  assert.equal(robotsRule(bot), "Disallow", `robots.txt: ${bot} must be refused`);
+}
 assert(robots.includes(`Sitemap: ${siteOrigin}/sitemap.xml`));
 
 const headersFile = await readFile(resolve(projectRoot, "_headers"), "utf8");

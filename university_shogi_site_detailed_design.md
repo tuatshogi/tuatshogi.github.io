@@ -22,7 +22,7 @@
 - `Designer.png` と `logo.png`
 - ナビゲーションの文言、URL、順序
 - X URL `https://x.com/tuatshogiclub`
-- 連絡先 `tuatshogi@gmail.com`
+- 連絡先メールアドレス（平文では書かない）
 - コピーライト `© 東京農工大学将棋部`
 - 紺色背景、デスクトップの横並び、モバイルメニュー
 
@@ -111,7 +111,6 @@ export const siteConfig = {
   clubName: "東京農工大学将棋部",
   emblemSrc: "/Designer.png",
   logoSrc: "/logo.png",
-  contactEmail: "tuatshogi@gmail.com",
   xUrl: "https://x.com/tuatshogiclub",
   cta: {
     visitDmHref: "https://x.com/tuatshogiclub",
@@ -339,7 +338,7 @@ footer
     └── small（コピーライト）
 ```
 
-メールアドレスは表示文字列を維持し、操作性向上のため `mailto:tuatshogi@gmail.com` を設定する。
+メールアドレスはbotに集められないよう平文で置かず、暗号化した値を `src/data/contact.js` に持つ。「メールの連絡先を表示」ボタンを人が押したときだけ、`mailto:` リンクとして表示する。
 
 ### 6.2 レイアウト
 
@@ -476,8 +475,8 @@ Tailwindのバージョンによって設定方法が異なる場合は、同一
 |---|---|
 | エンブレム／ロゴ読込失敗 | altテキストまたはクラブ名を表示し、ナビ操作は維持 |
 | Webフォント読込失敗 | 指定済みserif／sans-serifへフォールバック |
-| JavaScript無効 | 最低限の案内を `noscript` で表示 |
-| mailto非対応 | 画面内Footerにメールアドレスを平文表示 |
+| JavaScript無効 | 最低限の案内を `noscript` で表示。Footerのメールの連絡先は、公式XのDMへの案内に置き換える |
+| mailto非対応 | ボタンを押した後のリンクの文字列（メールアドレス）をコピーして使える |
 | Xを利用できない | Footerの連絡先メールアドレスを代替の問い合わせ手段として確認できるようにする |
 
 ## 13. テスト設計

@@ -18,6 +18,21 @@ const sitemap = [
   "",
 ].join("\n");
 
+// Search engines (Yahoo! JAPAN shows Google's results), and the fetchers behind link cards on X, LINE and Facebook, Discord and
+// Slack. Every other crawler is refused.
+const allowedBots = [
+  "Googlebot",
+  "Bingbot",
+  "DuckDuckBot",
+  "Applebot",
+  "Twitterbot",
+  "facebookexternalhit",
+  "Discordbot",
+  "Slackbot",
+  "Slackbot-LinkExpanding",
+];
+
+// Refused by "*" already; named as well for the crawlers that only heed their own name.
 const blockedBots = [
   // AI / LLM training and scraping crawlers
   "GPTBot",
@@ -57,12 +72,17 @@ const blockedBots = [
   "wget",
 ];
 
+// The refused names come first, because simple crawlers follow the first group that holds a part of their own name:
+// "Applebot" is a part of "Applebot-Extended".
 const robots = [
   ...blockedBots.map((bot) => `User-agent: ${bot}`),
   "Disallow: /",
   "",
-  "User-agent: *",
+  ...allowedBots.map((bot) => `User-agent: ${bot}`),
   "Allow: /",
+  "",
+  "User-agent: *",
+  "Disallow: /",
   "",
   `Sitemap: ${siteOrigin}/sitemap.xml`,
   "",

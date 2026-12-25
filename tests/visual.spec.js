@@ -4,7 +4,7 @@ import { pages, viewports } from "./test-fixtures.js";
 const hideMutableText = `
   header nav a, header button,
   main h1, main h2, main p, main a, main time, main span, main figcaption,
-  footer nav a, footer a[href^="mailto:"], footer small {
+  footer nav a, footer [data-contact-reveal], footer small {
     color: transparent !important;
     text-decoration-color: transparent !important;
     text-shadow: none !important;

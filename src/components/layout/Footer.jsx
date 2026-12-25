@@ -13,10 +13,12 @@ export default function Footer() {
               <img src={emblemImage.fallback} alt="" width={emblemImage.width} height={emblemImage.height} loading="lazy" decoding="async" className="h-10 w-10 object-contain" />
               <span className="font-mincho text-lg font-bold tracking-wide">{siteConfig.clubName}</span>
             </a>
+            {/* The address is in no page, so crawlers cannot collect it; client.js puts it in the button's place on a visitor's press. */}
             <div className="mt-5 flex flex-col items-start gap-3 text-sm text-white/70">
-              <a href={`mailto:${siteConfig.contactEmail}`} className="rounded underline decoration-white/30 underline-offset-4 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-                {siteConfig.contactEmail}
-              </a>
+              <button type="button" data-contact-reveal className="m3-btn m3-btn--tonal-dark m3-on-dark text-sm">
+                メールの連絡先を表示
+              </button>
+              <p hidden tabIndex={-1} className="max-w-[19.5em]">メールの連絡先を表示できませんでした。公式XのDMからご連絡ください。</p>
             </div>
           </div>
 
