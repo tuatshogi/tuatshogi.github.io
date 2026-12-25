@@ -1,7 +1,6 @@
 export const siteConfig = {
   universityName: "東京農工大学",
   clubName: "東京農工大学将棋部",
-  contactEmail: "tuatshogi@gmail.com",
   xUrl: "https://x.com/tuatshogiclub",
   cta: {
     visitDmHref: "https://x.com/tuatshogiclub",

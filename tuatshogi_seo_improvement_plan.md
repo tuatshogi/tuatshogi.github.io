@@ -306,7 +306,6 @@ Sitemap: https://tuatshogi.github.io/sitemap.xml
   "alternateName": "農工大将棋部",
   "url": "https://tuatshogi.github.io/",
   "logo": "https://tuatshogi.github.io/logo.png",
-  "email": "tuatshogi@gmail.com",
   "sameAs": [
     "https://x.com/tuatshogiclub"
   ],

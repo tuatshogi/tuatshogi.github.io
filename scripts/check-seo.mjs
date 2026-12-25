@@ -8,6 +8,7 @@ import {
   pageDefinitionList,
   siteOrigin,
 } from "../src/data/pageDefinitions.js";
+import { buildCspPolicy, cmsOrigin } from "./csp.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const stableFaviconPattern = /<link rel="icon" href="(?:\.\/|\/)favicon\.ico" type="image\/x-icon">/;
@@ -52,6 +53,15 @@ for (const page of pageDefinitionList) {
   assert(!html.includes("top.html"), `${page.outputFile}: legacy top.html link remains`);
   assert(!html.includes("/src/"), `${page.outputFile}: unbuilt source URL remains`);
 
+  const expectedCsp = buildCspPolicy(html);
+  assert(
+    html.includes(`<meta http-equiv="Content-Security-Policy" content="${expectedCsp}">`),
+    `${page.outputFile}: Content-Security-Policy meta tag missing or out of sync`,
+  );
+  assert(!expectedCsp.includes("script-src 'self' 'unsafe-inline'"), `${page.outputFile}: unsafe-inline script allowed`);
+  assert(!expectedCsp.includes("'unsafe-eval'"), `${page.outputFile}: unsafe-eval allowed`);
+  assert(expectedCsp.includes(`connect-src 'self' ${cmsOrigin}`), `${page.outputFile}: unexpected connect-src`);
+
   const jsonLdMatch = html.match(/<script type="application\/ld\+json">(.+?)<\/script>/s);
   if (page.id === "home") {
     assert(jsonLdMatch, "index.html: Organization JSON-LD missing");
@@ -70,6 +80,10 @@ assert.match(topHtml, stableFaviconPattern, "top.html: stable favicon URL missin
 assert(!topHtml.includes("favicon-") && !topHtml.includes("favicon.ico?"), "top.html: unstable favicon URL remains");
 assert(topHtml.includes('<a href="/">'));
 assert(!topHtml.includes("src/main.jsx"));
+assert(
+  topHtml.includes(`<meta http-equiv="Content-Security-Policy" content="${buildCspPolicy(topHtml)}">`),
+  "top.html: Content-Security-Policy meta tag missing or out of sync",
+);
 
 const sitemap = await readFile(resolve(projectRoot, "sitemap.xml"), "utf8");
 for (const page of pageDefinitionList) {
@@ -79,8 +93,23 @@ assert.equal((sitemap.match(/<loc>/g) || []).length, pageDefinitionList.length);
 assert(!sitemap.includes("top.html"));
 
 const robots = await readFile(resolve(projectRoot, "robots.txt"), "utf8");
-assert(robots.includes("User-agent: *\nAllow: /"));
+// Read as simple crawlers do: the first group that holds a part of the bot's own name counts, and "*" holds for every bot.
+const robotsGroups = robots.split("\n\n").map((group) => ({
+  names: [...group.matchAll(/^User-agent: (.+)$/gm)].map(([, name]) => name.toLowerCase()),
+  rule: group.match(/^(Allow|Disallow): \/$/m)?.[1],
+}));
+const robotsRule = (bot) => robotsGroups.find(({ names }) => names.some((name) => name === "*" || bot.toLowerCase().includes(name)))?.rule;
+for (const bot of ["Googlebot", "Googlebot-Image", "Bingbot", "Twitterbot", "facebookexternalhit"]) {
+  assert.equal(robotsRule(bot), "Allow", `robots.txt: ${bot} must stay allowed`);
+}
+for (const bot of ["GPTBot", "ClaudeBot", "CCBot", "Bytespider", "Google-Extended", "Applebot-Extended", "Scrapy", "curl", "UnknownBot"]) {
+  assert.equal(robotsRule(bot), "Disallow", `robots.txt: ${bot} must be refused`);
+}
 assert(robots.includes(`Sitemap: ${siteOrigin}/sitemap.xml`));
+
+const headersFile = await readFile(resolve(projectRoot, "_headers"), "utf8");
+assert(headersFile.includes("Content-Security-Policy: frame-ancestors 'self'"));
+assert(headersFile.includes("X-Frame-Options: SAMEORIGIN"));
 
 const ogPath = resolve(projectRoot, "og-image.jpg");
 const [ogMetadata, ogStats] = await Promise.all([sharp(ogPath).metadata(), stat(ogPath)]);

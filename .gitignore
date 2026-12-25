@@ -43,3 +43,4 @@ lhci_reports/
 quality-results/
 .lighthouseci/
 C:\\Users\\*/
+*lighthouse.[0-9]*/

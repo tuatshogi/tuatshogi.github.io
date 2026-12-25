@@ -190,6 +190,12 @@
   white-space: normal;
 }
 
+/* The footer's contact button needs scripting; without it, the note after the button shows instead. */
+@media (scripting: none) {
+  [data-contact-reveal] { display: none; }
+  [data-contact-reveal] + [hidden] { display: block; }
+}
+
 /* Icon buttons */
 .m3-icon-btn {
   width: 44px;

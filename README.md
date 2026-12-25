@@ -32,6 +32,8 @@ ReactとTailwind CSSを使用し、藍色・生成り・墨色を基調とした
 - 使用文字だけに絞ったWebフォントのローカル配信
 - canonical、OGP、Twitter Card、Organization構造化データ
 - `sitemap.xml`と`robots.txt`の自動生成
+- 検索エンジンとSNSのリンクカード以外のクローラー（AIを含む）を`robots.txt`で拒否
+- メールアドレスは平文で載せず、フッターのボタンを押したときだけ表示
 - Viteなしでも配信できる静的ビルド
 
 ## 使用技術
@@ -59,6 +61,7 @@ mycraft/
 │   │   └── pages/         # 入部案内、大会記録、活動紹介
 │   └── data/
 │       ├── siteConfig.js       # サイト共通設定と表示データ
+│       ├── contact.js          # 暗号化した連絡先メールアドレス
 │       └── pageDefinitions.js  # URL、title、description、canonical
 ├── public/                # OGP画像、構造化データ用ロゴ
 ├── templates/             # ビルド前のHTMLテンプレート
@@ -165,7 +168,6 @@ src/data/siteConfig.js
 
 - 大学名、部名
 - 公式X URL
-- 連絡先メールアドレス
 - ナビゲーション
 - HeroのCTAリンク
 - Aboutカードの文言
@@ -175,6 +177,19 @@ src/data/siteConfig.js
 ```text
 src/data/pageDefinitions.js
 ```
+
+### 連絡先メールアドレス
+
+迷惑メール用のbotやAIに集められないよう、メールアドレスはサイトにもこのリポジトリにも平文で書きません。暗号化した値を`src/data/contact.js`に置き、フッターの「メールの連絡先を表示」を人が押したときだけ表示します。
+
+アドレスを変えるときは、次を実行します（`contact.js`は自動で書き換わります）。
+
+```bash
+npm run contact:set -- 新しいメールアドレス
+npm run build
+```
+
+平文のメールアドレスがどこかに残っていると、`npm test`が失敗します。
 
 ### トップページ
 
@@ -257,7 +272,7 @@ git push
 ## 連絡先
 
 - X: [@tuatshogiclub](https://x.com/tuatshogiclub)
-- Email: [tuatshogi@gmail.com](mailto:tuatshogi@gmail.com)
+- Email: [公式サイト](https://tuatshogi.github.io/)のフッターにある「メールの連絡先を表示」から確認できます
 
 ## Copyright
 

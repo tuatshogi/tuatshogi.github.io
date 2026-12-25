@@ -257,9 +257,9 @@ assert(javaScriptFiles.length > 0, "No client JavaScript bundle was generated");
 for (const fileName of javaScriptFiles) {
   const source = await readFile(resolve(assetsRoot, fileName));
   const gzipBytes = gzipSync(source).length;
-  // The shared bundle carries CMS sync plus the home intro and menu; the WebGPU hero is a separate chunk loaded only where
-  // WebGPU exists. Compressed budgets for each.
-  const budget = fileName.startsWith("hero-piece-webgpu-") ? 7.5 : 9;
+  // The shared bundle carries CMS sync plus the home intro, menu and contact button; the WebGPU hero is a separate chunk
+  // loaded only where WebGPU exists. Compressed budgets for each.
+  const budget = fileName.startsWith("hero-piece-webgpu-") ? 7.5 : 9.25;
   assert(gzipBytes <= budget * 1024, `assets/${fileName}: gzip size exceeds ${budget} kB (${gzipBytes} bytes)`);
 }
 
