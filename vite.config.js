@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { cspPlugin } from "./scripts/csp.mjs";
 
 const noticeDirectory = resolve(process.cwd(), "news");
 let noticeEntries = [];
@@ -17,7 +18,7 @@ const noticeInputs = Object.fromEntries(
 );
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), cspPlugin()],
   base: "./",
   server: {
     allowedHosts: ["chapp-1.tail900ab0.ts.net"],

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const distRoot = resolve(projectRoot, "dist");
 const pages = ["index.html", "top.html", "entry.html", "record.html", "introduce.html", "news.html"];
-const staticFiles = ["sitemap.xml", "robots.txt", "og-image.jpg", "organization-logo.png"];
+const staticFiles = ["sitemap.xml", "robots.txt", "og-image.jpg", "organization-logo.png", "_headers"];
 
 await rm(resolve(projectRoot, "assets"), { recursive: true, force: true });
 await rm(resolve(projectRoot, "news"), { recursive: true, force: true });
